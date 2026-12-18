@@ -1,4 +1,4 @@
-# Parcurate
+# Parchive
 
 A curated list of useful websites (610 of them), moved out of Parchrome's old Web Resources section.
 
