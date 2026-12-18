@@ -5,17 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Parchive</title>
+<meta name="description" content="Parchive is a hand-picked list of useful websites for AI tools, movies, anime, manga, gaming, music and coding, sorted by what you came for.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2b3140">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232b3140'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='20' font-weight='700' fill='%23fff' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.google.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>Parchive</h1>
-  <p>A hand-picked list of useful websites. Mockup: the real design comes later.</p>
-  <input id="q" type="search" placeholder="Search sites" aria-label="Search sites">
+  <div class="wrap top">
+    <div class="brand"><h1>Parchive</h1><p>Hand-picked websites, sorted.</p></div>
+    <div class="search" id="box">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search sites" aria-label="Search sites" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <kbd aria-hidden="true">/</kbd>
+      <button id="clear" type="button" aria-label="Clear search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
 </header>
-<nav id="tabs" aria-label="Categories"></nav>
-<p id="count"></p>
-<main id="grid"></main>
+<nav aria-label="Categories"><div class="wrap tabs" id="tabs" role="tablist"></div></nav>
+<main class="wrap" id="main">
+  <div class="status"><h2 id="title">All sites</h2><p id="count" role="status"></p></div>
+  <div id="list" role="tabpanel"><p class="empty">Loading the list…</p></div>
+  <noscript><p class="empty"><b>Parchive needs JavaScript</b>Turn it on to see the list of sites.</p></noscript>
+</main>
+<footer class="wrap">
+  <p>Parchive keeps a short, checked list of sites worth opening, sorted by what you came for.</p>
+</footer>
 <script src="app.js"></script>
 </body>
 </html>
