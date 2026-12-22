@@ -9,7 +9,7 @@ export const CATS = [
   { id: 'gaming', label: 'Gaming', line: 'Stores, mods, emulators and tools for PC and console players.' },
   { id: 'webgaming', label: 'Web games', line: 'Games that run in a browser tab, plus chess and speedcubing.' },
   { id: 'music', label: 'Music', line: 'Playlists, music tools, guitar tabs and tuners.' },
-  { id: 'parcode', label: 'Parcode', line: 'Courses, editors, libraries, design and hosting for people who code.' },
+  { id: 'parcode', label: 'Coding', line: 'Courses, editors, libraries, design and hosting for people who code.' },
   { id: 'torrenting', label: 'Torrents', line: 'Torrent indexes and price trackers for PC games.' },
   { id: 'fun', label: 'Fun', line: 'Small websites made to play with, create on and learn from.' },
 ];
@@ -50,7 +50,7 @@ export async function load() {
   const [sites, kits, setup] = await Promise.all([json('sites.json'), json('data/kits.json'), json('data/setup.json')]);
   db.sites = sites.map((s, i) => ({
     ...s, i, key: keyOf(s.link), host: host(s.link), tags: (s.keywords || []).map(k => String(k).toLowerCase()),
-    low: fold(s.name), hay: fold([s.name, s.sub, host(s.link), catOf[s.cat]?.label, GROUPS[s.cat]?.[s.group], ...(s.keywords || [])].join(' ')),
+    low: fold(s.name), hay: fold([s.name, s.sub, host(s.link), s.cat, catOf[s.cat]?.label, GROUPS[s.cat]?.[s.group], ...(s.keywords || [])].join(' ')),
   }));
   for (const s of db.sites) { if (!db.byKey.has(s.key)) db.byKey.set(s.key, s); if (!db.byName.has(s.name)) db.byName.set(s.name, s); }
   const seen = new Set();
@@ -73,9 +73,9 @@ export async function glossary() {
 
 // The same picks for everyone on the same day, without a server: the site of the day first, then one from each of the other topics.
 const mix = n => { n = Math.imul(n, 2654435761) >>> 0; n ^= n >>> 15; n = Math.imul(n, 2246822519) >>> 0; return (n ^ n >>> 13) >>> 0; };
-export function today(n = 7, d = new Date()) {
+export function today(n = 9, d = new Date()) {
   const day = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(), first = db.picks[mix(day) % db.picks.length], out = [first];
-  const topics = CATS.filter(c => c.id !== first.cat).map(c => [mix(day + c.id.length * 7919 + c.id.charCodeAt(0) * 104729), c.id]).sort((a, b) => a[0] - b[0]);
+  const topics = CATS.filter(c => c.id !== first.cat && c.id !== 'torrenting').map(c => [mix(day + c.id.length * 7919 + c.id.charCodeAt(0) * 104729), c.id]).sort((a, b) => a[0] - b[0]);
   for (const [h, id] of topics) { const pool = db.picks.filter(s => s.cat === id); if (pool.length && out.length < n) out.push(pool[h % pool.length]); }
   return out;
 }

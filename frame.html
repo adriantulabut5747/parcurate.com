@@ -5,7 +5,7 @@ decodeURIComponent(location.hash.slice(1)).split('~').forEach(async (one, n) => 
   const [size, page, steps = ''] = one.split('|'), [w, h] = size.split('x');
   const f = document.createElement('iframe'); f.width = w; f.height = h; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
   document.getElementById('f').append(f);
-  if (steps.startsWith('x')) localStorage.clear();
+  if (steps.startsWith('x')) localStorage.clear(); if (steps.startsWith('z')) localStorage.setItem('parchive', await (await fetch('seed.json')).text());
   await wait(1500); f.src = page;
   await wait(120); for (let i = 0; i < 60 && !(f.contentDocument?.body && f.contentWindow.location.href !== 'about:blank'); i++) await wait(30); f.contentDocument.body.setAttribute('aria-hidden', 'true'); f.contentWindow.addEventListener('error', e => log(n + ' error: ' + (e.message || e.target?.src || e.target?.href)), true);
   if (f.contentDocument.readyState !== 'complete') await new Promise(r => f.onload = r);

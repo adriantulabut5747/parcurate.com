@@ -12,7 +12,7 @@ export function search(text, limit = 7) {
   const has = t => words.every(w => fold(t).includes(w));
   return {
     words: guess ? guess.split(' ') : words, guess, total: hits.length, sites: hits.slice(0, limit), all: hits,
-    places: [...CATS.filter(c => has(c.label + ' ' + c.id)).map(c => ({ name: c.label, go: c.id, cat: c.id, note: plural(db.sites.filter(s => s.cat === c.id).length, 'site') })), ...PLACES.filter(p => has(p[0] + ' ' + p[3])).map(p => ({ name: p[0], go: p[1], icon: p[2], note: '' }))].slice(0, 3),
+    places: [...CATS.filter(c => has(c.label + ' ' + c.id)).map(c => ({ name: c.label, go: c.id, cat: c.id, note: plural(new Set(db.sites.filter(s => s.cat === c.id).map(s => s.key)).size, 'site') })), ...PLACES.filter(p => has(p[0] + ' ' + p[3])).map(p => ({ name: p[0], go: p[1], icon: p[2], note: '' }))].slice(0, 3),
     terms: folded((db.terms || []).filter(t => words.every(w => t.low.includes(w)))).slice(0, 2).map(v => v[0]),
   };
 }
