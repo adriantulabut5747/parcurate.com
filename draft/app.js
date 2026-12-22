@@ -97,6 +97,13 @@ function ask({ title, text = '', field, value = '', ok = 'Save', body: extra = '
     dlg.ask.returnValue = ''; dlg.ask.onclose = () => done(dlg.ask.returnValue === 'ok' ? $('input[name=v]', dlg.ask)?.value.trim() || true : null); dlg.ask.showModal(); $('input[name=v]', dlg.ask)?.select();
   });
 }
+// Puts a list into one folder. Sites already kept in another folder stay where they are, and an empty folder is never made.
+function gather(name, list) {
+  const free = list.filter(s => !store.item(s.key)?.folder);
+  if (!free.length) { say('These are all in your folders already'); return null; }
+  const f = store.addFolder(name); store.saveMany(free, f.id);
+  say(`Saved ${plural(free.length, 'site')} to ${f.name}${free.length < list.length ? '. The rest were already in a folder' : ''}`); return f.id;
+}
 const newFolder = () => ask({ title: 'New folder', field: 'Folder name', ok: 'Create folder' }).then(n => n && store.addFolder(n));
 const shareText = (name, items) => `${name}\n` + items.map(s => `${s.name}: ${s.link}`).join('\n');
 function toggle(k) {                                      // the random dialog's own button already says Saved
@@ -124,8 +131,8 @@ const act = {
     const url = `${location.origin}${location.pathname}#shared-${packFolder(f.name, known.map(s => s.key))}`;
     if (navigator.share) try { await navigator.share({ title: `${f.name}, a Parchive folder`, url }); return; } catch (e) { if (e.name === 'AbortError') return; } copy(url, 'Link to this folder copied');
   },
-  keepshared() { const f = store.addFolder(ui.shared.name || 'Shared'), n = store.saveMany(ui.shared.keys.map(k => db.byKey.get(k)).filter(Boolean), f.id); ui.folder = f.id; say(n ? `Saved ${plural(n, 'site')}` : 'These were all saved already'); nav('saved'); },
-  savekit(b) { const k = db.kits.find(x => x.id === at.id), f = store.addFolder(k.title), n = store.saveMany(k.steps.map(x => ({ ...x.site, note: x.why })), f.id); say(n ? `Saved ${plural(n, 'site')} to the folder ${k.title}` : 'These were all saved already'); },
+  keepshared() { const list = ui.shared.keys.map(k => db.byKey.get(k)).filter(Boolean), f = gather(ui.shared.name || 'Shared', list); ui.folder = f; nav('saved'); },
+  savekit() { const k = db.kits.find(x => x.id === at.id); gather(k.title, k.steps.map(x => ({ ...x.site, note: x.why }))); },
   step: b => store.step(b.closest('[data-kit]').dataset.kit, +b.dataset.i),
   arrange() { ui.arrange = !ui.arrange; redraw(); }, mv: b => store.move(b.closest('[data-key]').dataset.key, +b.dataset.d),
   forget: () => say('List cleared', store.forget()),
