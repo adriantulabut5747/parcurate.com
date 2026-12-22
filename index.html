@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parchive mascots</title>
+<meta name="claude:search" content="A preview of three carved stone mascots for the Parchive link site: Cerberus, a hooded raven and a masked raccoon, each guarding a torch-lit stone gate. Tap to switch between them, search to make them watch, try a search with no results, fetch a random site, compare their small icons and read an honest rating of each. Dark, black and ember red.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0a0908">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-who="cerberus">
+<main>
+  <section class="stage" id="stage" aria-label="The gate">
+    <div class="scene" id="scene"><img class="plate" id="plateA" alt=""><img class="plate" id="plateB" alt=""><canvas aria-hidden="true"></canvas></div>
+    <div class="flash" aria-hidden="true"></div>
+    <div class="front">
+      <h1 id="name">Cerberus</h1>
+      <p class="line" id="line"></p>
+      <div class="find">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.4 15.4 21 21"/></svg>
+        <input id="q" type="search" placeholder="Search, he's watching" aria-label="Search a few Parchive links" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      </div>
+      <div class="acts"><button id="fetch" type="button" class="hot">Fetch me a site</button><button id="none" type="button">Find nothing</button></div>
+      <div class="out" id="out" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Pick a mascot" id="tabs"></div>
+
+  <section class="rate" aria-labelledby="rh">
+    <div class="score"><h2 id="rh"></h2><p class="big"><b id="total"></b><span>out of 10</span></p><p id="why"></p></div>
+    <dl id="bars"></dl>
+    <p class="weak"><b>Weak spot</b> <span id="weak"></span></p>
+  </section>
+
+  <section class="small" aria-labelledby="sh">
+    <h2 id="sh">At small sizes</h2>
+    <div class="sizes" id="sizes"></div>
+  </section>
+
+  <section class="jobs" aria-labelledby="jh">
+    <h2 id="jh">Or keep all three, each with a job</h2>
+    <ul id="jobs"></ul>
+  </section>
+
+  <section class="pick" aria-labelledby="ph">
+    <h2 id="ph">Which one guards Parchive?</h2>
+    <div class="choices" id="choices"></div>
+    <p class="note">Say it in the chat: <b>Cerberus</b>, <b>raven</b>, <b>raccoon</b> or <b>all three</b>. <span id="sent" role="status"></span></p>
+  </section>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>

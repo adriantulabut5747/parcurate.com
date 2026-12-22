@@ -1,0 +1,6 @@
+export const SCALE = ['Cool', 'Unique', 'Real looking', 'Texture', 'Movement', 'Fun', 'Fits Parchive', 'Small sizes', 'Not AI slop'];
+export const MASCOTS = {
+  cerberus: { name: 'Cerberus', line: 'Three heads on the gate. The middle one watches you type, the other two watch everything else.', ask: 'Search, they\u2019re watching', none: 'Nothing. All three heads checked.', marks: [0,0,0,0,0,0,0,0,0], total: 0, why: '', weak: '', job: ['Cerberus keeps the gate', 'On the front page, watching the search.'] },
+  raven: { name: 'The raven', line: 'Keeper of the books. It reads over your shoulder and knows where every link is shelved.', ask: 'Search, it\u2019s reading along', none: 'Nothing on any shelf.', marks: [0,0,0,0,0,0,0,0,0], total: 0, why: '', weak: '', job: ['The raven flies errands', 'Tap for a random site and it brings one back.'] },
+  raccoon: { name: 'The raccoon', line: 'Goes through the heap at night so you don\u2019t have to. Won\u2019t say where the keys came from.', ask: 'Search, it\u2019s curious', none: 'Dug through all of it. Nothing.', marks: [0,0,0,0,0,0,0,0,0], total: 0, why: '', weak: '', job: ['The raccoon minds the stash', 'It guards the sites you save.'] },
+};
