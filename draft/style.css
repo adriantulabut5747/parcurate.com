@@ -159,7 +159,7 @@ main>.chips{margin-inline:0}
 .warn{margin:20px 0;padding-block:14px;background:var(--wine)}
 
 /* ---------- stash ---------- */
-.den{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(410px,122vw,620px);display:flex;align-items:flex-end;padding-bottom:22px;margin-bottom:14px}.den .acts{gap:10px}.den .acts .btn{padding-inline:14px}
+.den{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(430px,136vw,680px);display:flex;align-items:flex-end;padding-bottom:22px;margin-bottom:14px}.den .acts{gap:10px}.den .acts .btn{padding-inline:10px}.den+.nil{padding-top:18px}
 .den .scene{top:-7vw;width:232vw;left:calc(50vw - 232vw*.672)}.den .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(12,10,9,.86) 78%,var(--ground) 96%)}
 .den h1{font-size:clamp(50px,9vw,92px);line-height:.92}.den p{margin:10px 0 18px;color:#d8cdbe;max-width:40ch}
 .kept .site small{white-space:normal}
@@ -222,11 +222,11 @@ dialog .toast{top:16px;bottom:auto;transform:translate(-50%,-30px)}
   .bar nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;background:var(--red);transform:scaleX(0);transition:transform .35s var(--ease)}.bar nav [aria-current]::after{transform:none}
   .seek{min-width:210px}.seek span{display:block}.seek kbd{display:inline-grid;margin-left:auto}
   .gate{padding:0;height:clamp(540px,50vw,min(calc(100svh - 150px),940px))}
-  .gate .scene{width:max(100vw,1080px);left:auto;right:0}.fetch .scene{width:max(100vw,190svh);left:auto;right:0}
+  .gate .scene{width:max(100vw,1080px);left:auto;right:0}.fetch .scene{width:max(100vw,206svh);left:auto;right:calc((100vw - max(100vw,206svh))*.12)}
   .fetch .scene{top:50%;transform:translateY(-50%)}
   .gate .scene::after{background:linear-gradient(90deg,rgba(12,10,9,.94) 8%,rgba(12,10,9,.66) 34%,transparent 52%),linear-gradient(transparent 82%,var(--ground))}
   .gate .front{position:absolute;left:max(40px,calc(50vw - 640px));top:50%;transform:translateY(-52%);width:min(500px,39vw);padding:0}
-  .gate h1{font-size:clamp(60px,6.7vw,108px)}.gate .front>p{font-size:18px;margin:20px 0 26px}
+  .gate h1{font-size:clamp(54px,5.5vw,82px)}.gate .front>p{font-size:18px;margin:20px 0 26px}
   .wall{grid-template-columns:repeat(4,1fr)}.wall .plate{padding:14px 10px 22px}.niche small{font-size:15px}
   .shelf .niche{flex:1 0 118px;width:auto}.shelf .niche b{font-size:21px}
   .today{grid-template-columns:5fr 6fr;gap:84px;padding-block:92px 40px}.kith{padding-block:84px}
