@@ -1,8 +1,7 @@
-"""The hooded raven: carved from the same basalt as the dog, on a stack of tomes."""
+"""The hooded raven: head, hood, cape, feet, satchel and the books it stands on. Its feathers are laid by plume.py."""
 import sys
 from sdf import *
-from body import block
-PIV = (0, .22, -.62); TOP = -3.62; BOOK = TOP + 1.24      # books stand on the plinth, claws on the books
+PIV = (0, .22, -.62); TOP = -3.62; BOOK = TOP + .90      # books stand on the plinth, claws on the books
 
 def feathers(u, v, rows, cols, seed=0):
     """Overlapping carved feathers on a (u around, v down) sheet: 0 at the root, 1 at the raised tip."""
@@ -55,32 +54,39 @@ def hood(p):
     d = np.maximum(d, -(z + .84) + .05 * np.cos(np.arctan2(x, -y) * 7))
     return d + .012 * noise(p, 3, 5) + .003 * noise(p, 15, 6)
 
-def body(p):
-    m = mirror(p); x, y, z = p[..., 0], p[..., 1], p[..., 2]
-    d = ell(p, (0, .32, -1.42), (.98, .92, 1.10)); a = np.arctan2(x, -(y - .3)) / np.pi
-    d = su(d, cap(p, (0, .7, -1.7), (0, 1.5, -2.5), .7, .35), .3)
-    d = su(d, ell(m, (.44, .0, -2.05), (.40, .42, .46)), .15)                      # thighs
-    d = d - .10 * feathers(a, -z * .8, 3.4, 11) * np.clip((-z - 1.2) * 3, 0, 1)
-    q = rot(m, 0, 16, (1.0, .4, -1.3)); q = rot(q, 1, -7, (1.0, .4, -1.3))        # folded wing
-    w = ell(q, (.97, .46, -1.78), (.30, .82, .98)); fv = (-q[..., 2] - .5) / 2.2; fu = (q[..., 1] - .4) / 1.7
-    w = w - .11 * feathers(fu, fv, 5.2, 5.2) * np.clip((q[..., 0] - .95) * 8 + .6, 0, 1)
-    d = su(d, w, .05)
-    for i in range(6):                                                             # long flight feathers
-        b = V(.98 - i * .06, .55 + i * .12, -2.0); e = V(.80 - i * .10, .80 + i * .16, -2.86 - i * .16)
-        d = su(d, capf(q, tuple(b), tuple(e), .17, .06, .42, 0), .02)
-    return d + .008 * noise(p, 3.4, 11) + .002 * noise(p, 14, 12)
+def breast(p):
+    """The skin under the feathers. plume.py lays the feathers on it one by one."""
+    m = mirror(p); d = ell(p, (0, .30, -1.34), (.86, .84, .92)); d = su(d, cap(p, (0, .10, -.75), (0, .22, -1.2), .56, .74), .2)
+    d = su(d, ell(m, (.40, .04, -1.98), (.33, .35, .42)), .13); return su(d, cap(p, (0, .62, -1.5), (0, 1.0, -1.95), .52, .26), .25)
 def mantle(p):
-    x, y, z = p[..., 0], p[..., 1], p[..., 2]; a = np.arctan2(x, -(y - .25)); r = np.sqrt((x / 1.06)**2 + (y - .25)**2)
-    t = np.clip((-z - .55) / 1.35, 0, 1); R = .84 + .46 * np.sin(t * np.pi * .5)**.8 + .10 * t**3
-    f = np.cos(a * 11 + np.sin(a * 3) * 1.4) * (.018 + .070 * t) + np.cos(a * 23 + 1) * .018 * t
-    hem = -1.86 + .13 * np.cos(a * 11 + np.sin(a * 3) * 1.4) + .10 * np.cos(a * 5 + .6) + .32 * np.exp(-(a / .35)**2)
-    d = np.abs(r - R - f) - .045; d = np.maximum(d * .8, np.maximum(z + .52, (hem - z) * .8))
-    slit = np.abs(x) - .02 - .20 * np.clip((-z - .95) / .9, 0, 1); slit = np.maximum(slit, y - .2)   # opens at the front
-    d = ss(d, slit, .04)
+    """A short cape over the shoulders, open on the breast and torn along the hem, long only at the back."""
+    x, y, z = p[..., 0], p[..., 1], p[..., 2]; a = np.arctan2(x, -(y - .25)); r = np.sqrt((x / 1.06)**2 + (y - .25)**2); w = np.abs(a)
+    t = np.clip((-z - .55) / 1.35, 0, 1); R = .84 + .50 * np.sin(t * np.pi * .5)**.8 + .10 * t**3
+    f = np.cos(a * 11 + np.sin(a * 3) * 1.4) * (.018 + .085 * t) + np.cos(a * 23 + 1) * .018 * t
+    back = np.clip((w - 1.75) / .5, 0, 1); hem = -1.30 - 1.0 * back + .10 * np.cos(a * 11 + np.sin(a * 3) * 1.4) + .07 * np.cos(a * 5 + .6) + .035 * np.abs(np.sin(a * 27 + 2 * np.sin(a * 5)))
+    d = np.abs(r - R - f) - .040; d = np.maximum(d * .8, np.maximum(z + .52, (hem - z) * .8))
+    slit = np.abs(x) - .10 - .78 * np.clip((-z - .62) / .75, 0, 1)**.9; slit = np.maximum(slit, y - .2); d = ss(d, slit, .05)
     roll = tor(p, (0, .25, -.60), .86, .13) + .03 * np.cos(a * 8 + 1); d = su(d, roll, .06)
     return d + .010 * noise(p, 3, 15) + .003 * noise(p, 15, 16)
+STRAP = V(-.62, 0, .785)                                                            # the way the satchel strap runs, from one shoulder to the other hip
+def strap(p):
+    d = breast(p); k = p @ STRAP + 1.02; band = np.maximum(np.abs(k) - .085, np.abs(d - .115) - .022) - .008; edge = np.maximum(np.abs(np.abs(k) - .070) - .012, np.abs(d - .140) - .012)
+    band = np.minimum(band, edge); return np.maximum(band, np.maximum(p[..., 1] - .5, -p[..., 2] - 2.0)) + .004 * noise(p, 9, 31)
+BAG = V(-.80, -.44, -2.03)
+def bagq(p): return rot(rot(p, 2, -28, tuple(BAG)), 1, 5, tuple(BAG)) - BAG
+def satchel(p):
+    q = bagq(p); x, y, z = q[..., 0], q[..., 1], q[..., 2]; d = box(q, (0, 0, 0), (.32, .115 + .03 * 1, .25), .07) - .02 * np.cos(x * 3.2) * np.clip(-z * 4, 0, 1)
+    flap = box(q, (0, -.155, .06), (.335, .030, .185), .028); flap = np.maximum(flap, -(z + .125) + .20 * x**2 * 0 - .05 * np.cos(x * 4.4)); d = su(d, flap, .015); d = su(d, box(q, (0, -.02, .245), (.335, .150, .028), .025), .02)
+    st = np.abs(np.abs(x) - .29) - .008; stitch = np.maximum(np.maximum(st, np.abs(y + .186) - .012), np.cos(z * 95) * .02 - .004); d = np.minimum(d, stitch)
+    d = su(d, np.maximum(np.abs(x) - .045, np.maximum(np.abs(y + .185) - .016, np.abs(z + .02) - .19)), .01)
+    return d + .006 * noise(q, 5, 33) + .002 * noise(q, 18, 34)
+def buckles(p):
+    q = bagq(p); d = box(q, (0, -.205, -.115), (.075, .016, .062), .012); d = np.maximum(d, -box(q, (0, -.205, -.115), (.046, .05, .034), .01)); d = np.minimum(d, cap(q, (0, -.215, -.055), (0, -.225, -.165), .011, .009))
+    c = V(0, -.66, -.72); r = p - c; y = r[..., 1]; clasp = np.maximum(np.sqrt(r[..., 0]**2 + r[..., 2]**2) - .15, np.abs(y) - .030) - .010                      # the clasp of the cape, with a keyhole
+    ring = tor(p, tuple(c + V(0, -.035, 0)), .135, .018, 1); key = np.minimum(np.sqrt(r[..., 0]**2 + (r[..., 2] - .03)**2) - .038, np.maximum(np.abs(r[..., 0]) - .016 + .16 * (r[..., 2] + .0) * .3, np.abs(r[..., 2] + .035) - .055))
+    return np.minimum(d, np.maximum(np.minimum(clasp, ring), -np.maximum(key, y - .01)))
 def feet(p):
-    m = mirror(p); d = cap(m, (.44, -.02, -2.2), (.46, -.12, BOOK + .10), .105, .085)
+    m = mirror(p); d = cap(m, (.43, .02, -2.15), (.46, -.12, BOOK + .10), .100, .078) + .008 * np.cos(p[..., 2] * 62) * np.clip((p[..., 2] - BOOK - .14) * 12, 0, 1)
     for tx, ty in ((.20, -.62), (.47, -.72), (.74, -.60)):
         k = V(.46 + (tx - .46) * .5, -.12 + (ty + .12) * .5, BOOK + .20); d = su(d, cap(m, (.46, -.12, BOOK + .10), tuple(k), .085, .075), .03); d = su(d, cap(m, tuple(k), (tx, ty, BOOK + .075), .072, .060), .03)
     return su(d, cap(m, (.46, -.10, BOOK + .10), (.46, .34, BOOK + .07), .08, .05), .03) + .010 * np.cos(p[..., 1] * 55) * .6
@@ -90,7 +96,7 @@ def claws(p):
         n = V(tx - .46, ty + .12, 0); n = n / np.linalg.norm(n); a = V(tx, ty, BOOK + .10); b = a + n * .14 + V(0, 0, -.02); c = b + n * .07 + V(0, 0, -.13)
         d = np.minimum(d, su(cap(m, tuple(a), tuple(b), .046, .034), cap(m, tuple(b), tuple(c), .034, .006), .02))
     return d
-BK = [((.04, .15, TOP), (1.50, 1.08), .46, 5), ((-.06, .12, TOP + .46), (1.36, 1.0), .40, -8), ((.05, .1, TOP + .86), (1.24, .92), .38, 4)]
+BK = [((.04, .15, TOP), (1.52, 1.08), .50, 5), ((-.05, .11, TOP + .50), (1.28, .95), .40, -7)]
 def tomes(p, part):
     d = 9
     for c, (w, l), h, r in BK:
@@ -116,8 +122,11 @@ if __name__ == '__main__':
     save(f'{out}/rv-bup.npz', beak_up, (-.32, -1.75, -.5), (.32, -.1, .4), s * .55)
     save(f'{out}/rv-blow.npz', beak_low, (-.3, -1.6, -.35), (.3, -.1, .1), s * .5)
     save(f'{out}/rv-hood.npz', hood, (-1.15, -1.2, -1.2), (1.15, 1.3, 1.5), s)
-    save(f'{out}/rv-body.npz', body, (-1.6, -.9, -3.9), (1.6, 2.4, -.3), s)
-    save(f'{out}/rv-mantle.npz', mantle, (-1.7, -1.4, -2.3), (1.7, 1.9, -.3), s)
-    save(f'{out}/rv-feet.npz', feet, (-.95, -.95, -2.6), (.95, .5, -1.8), s * .6)
-    save(f'{out}/rv-claws.npz', claws, (-1.0, -1.1, -2.6), (1.0, -.4, -2.1), s * .4)
-    for q in ('cover', 'page', 'iron'): save(f'{out}/rv-{q}.npz', lambda p: tomes(p, q), (-1.8, -1.35, -3.7), (1.8, 1.55, -2.3), s * (.8 if q != 'page' else .6))
+    import plume
+    save(f'{out}/rv-skin.npz', lambda p: np.minimum(breast(p), plume.bones(mirror(p))) + .008 * noise(p, 6, 11), (-2.4, -.8, -2.6), (2.4, 1.5, -.25), s * 1.2)
+    save(f'{out}/rv-mantle.npz', mantle, (-1.7, -1.4, -2.6), (1.7, 2.0, -.3), s)
+    save(f'{out}/rv-feet.npz', feet, (-.95, -.95, -2.95), (.95, .5, -2.0), s * .6)
+    save(f'{out}/rv-claws.npz', claws, (-1.0, -1.1, -2.95), (1.0, -.4, -2.4), s * .4)
+    save(f'{out}/rv-strap.npz', strap, (-1.2, -1.0, -2.3), (1.2, .6, -.5), s * .7); save(f'{out}/rv-satchel.npz', satchel, (-1.3, -.95, -2.4), (-.35, .1, -1.65), s * .5)
+    save(f'{out}/rv-buckles.npz', buckles, (-1.2, -.95, -2.4), (.25, -.35, -.5), s * .35)
+    for q in ('cover', 'page', 'iron'): save(f'{out}/rv-{q}.npz', lambda p: tomes(p, q), (-1.8, -1.35, -3.7), (1.8, 1.55, -2.62), s * (.8 if q != 'page' else .6))

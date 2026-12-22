@@ -3,19 +3,19 @@ import './js/icons.js';
 import { icon } from './js/icons.js';
 import { db, load, catOf, CATS, groupName, similar, ofTheDay } from './js/data.js';
 import { store, bookmarksHtml, packFolder, unpackFolder } from './js/store.js';
-import { $, esc, html, fav, row, find, toast, seat, copy, saveFile, calm, inPreview, plural } from './js/ui.js';
+import { $, esc, html, fav, row, find, toast as say, seat, copy, saveFile, calm, inPreview, plural } from './js/ui.js';
 import { search, searchBox } from './js/search.js';
 import * as page from './js/pages.js';
 import { stage } from './js/stage.js';
 import { caret } from './js/guard.js';
-import { WHO, VOICE } from './js/mascots.js';
+import { NAME, SAYS } from './js/mascots.js';
 
 const view = $('#view'), body = document.body, dlg = { find: $('#find'), sheet: $('#sheet'), fetch: $('#fetch'), ask: $('#ask') };
 const ui = { folder: null, order: 'mine', arrange: false, find: '', term: null, shared: null };
 let at = { page: 'home', id: '' };
 
 /* ---------- mascots ---------- */
-const gate = stage($('#gateScene'), WHO.gate, { eager: true }); let den = null, courier = null;
+const gate = stage($('#gateScene'), NAME, { eager: true }); let den = null, courier = null;
 const later = f => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 600));
 addEventListener('load', () => later(() => { if (!navigator.connection?.saveData) gate.ready(); }));
 addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (document.activeElement !== q) gate.look(e.clientX, e.clientY); den?.look(e.clientX, e.clientY); }, { passive: true });
@@ -37,7 +37,7 @@ async function draw() {
   view.innerHTML = p === 'home' ? page.home() : p === 'cat' ? page.category(at.id) : p === 'all' ? page.all(ui.find) : p === 'stash' ? page.stash(ui.folder, ui.order, ui.arrange) : p === 'recent' ? page.recent() : p === 'kits' ? page.kits(at.id) : p === 'shared' ? page.shared(ui.shared) : '';
   if (p === 'glossary') view.innerHTML = await page.words();
   const s = $('[data-act=sort]', view); if (s) s.value = store.sort;
-  if (p === 'stash') { den = stage($('#stashScene'), WHO.stash); den.ready(); }
+  if (p === 'stash') { den = stage($('#stashScene'), NAME); den.ready(); }
   if (p === 'home') torch($('#wall'));
   const shelf = $('.shelf', view), on = shelf && $('.on', shelf); if (on) shelf.scrollLeft = on.offsetLeft - (shelf.clientWidth - on.offsetWidth) / 2;
   if (ui.term) { const t = $(`[data-t="${ui.term.i}"]`, view); ui.term = null; if (t) { t.scrollIntoView({ block: 'center' }); t.classList.add('lit'); } }
@@ -96,8 +96,8 @@ function openFind() { dlg.find.showModal(); findBox.draw(); fq.focus(); fq.selec
 const had = []; let hunting = 0;
 $('#from').innerHTML = `<option value="">anywhere</option>${CATS.map(c => `<option value="${c.id}">${esc(c.label)}</option>`).join('')}`;
 async function openFetch(from = '') {
-  $('#fth').textContent = VOICE[WHO.fetch].fetch; $('#from').value = from; $('#caught').innerHTML = ''; dlg.fetch.showModal();
-  courier ||= stage($('#fetchScene'), WHO.fetch); await Promise.race([courier.ready(), new Promise(r => setTimeout(r, 1200))]); hunt();
+  $('#fth').textContent = SAYS.fetch; $('#from').value = from; $('#caught').innerHTML = ''; dlg.fetch.showModal();
+  courier ||= stage($('#fetchScene'), NAME); await Promise.race([courier.ready(), new Promise(r => setTimeout(r, 1200))]); hunt();
 }
 async function hunt() {
   const me = ++hunting, from = $('#from').value; let pool = db.picks.filter(s => !from || s.cat === from); const fresh = pool.filter(s => !had.includes(s.key) && !store.opened(s.key)); if (fresh.length) pool = fresh; else pool = pool.filter(s => s.key !== had.at(-1));
@@ -131,7 +131,8 @@ function ask({ title, text = '', field, value = '', ok = 'Save', body: extra = '
 const newFolder = () => ask({ title: 'New folder', field: 'Name', ok: 'Make it' }).then(n => n && store.addFolder(n));
 function shareText(name, items) { return `${name}\n` + items.map(s => `${s.name}: ${s.link}`).join('\n'); }
 
-function toggle(k) {
+function toggle(k) {                                    // the card in the fetch window already says Saved, and a message there would cover the raven
+  const toast = dlg.fetch.open ? () => {} : say;
   if (store.has(k)) { const undo = store.drop(k); toast(`Took ${find(k)?.name || 'it'} out of your stash`, undo); return false; }
   const s = find(k); store.save(s, at.page === 'stash' && ui.folder || ''); toast(`${s.name} is in your stash`); return true;
 }
@@ -148,18 +149,18 @@ const act = {
   tag: b => nav('all', { q: b.textContent }),
   newfolder: async () => { const f = await newFolder(); if (f) { ui.folder = f.id; refreshStash(); } },
   renamefolder: async () => { const f = store.folder(ui.folder), n = await ask({ title: 'Rename folder', field: 'Name', value: f.name }); if (n) store.renameFolder(f.id, n); },
-  dropfolder() { const f = store.folder(ui.folder), n = store.in(f.id).length, undo = store.dropFolder(f.id); ui.folder = null; refreshStash(); toast(`Deleted ${f.name}. ${n ? 'Its sites are still in your stash.' : ''}`, undo); },
+  dropfolder() { const f = store.folder(ui.folder), n = store.in(f.id).length, undo = store.dropFolder(f.id); ui.folder = null; refreshStash(); say(`Deleted ${f.name}. ${n ? 'Its sites are still in your stash.' : ''}`, undo); },
   async sharefolder() {
     const f = store.folder(ui.folder), items = store.in(f.id), known = items.filter(s => db.byKey.has(s.key)), text = shareText(f.name, items);
     if (inPreview) return copy(text, 'Copied as a list. On the real site this makes a link.');
     const url = `${location.origin}${location.pathname}#shared-${packFolder(f.name, known.map(s => s.key))}`;
     if (navigator.share) try { await navigator.share({ title: `${f.name}, a Parchive folder`, url }); return; } catch (e) { if (e.name === 'AbortError') return; } copy(url, 'Link to this folder copied');
   },
-  keepshared() { const f = store.addFolder(ui.shared.name || 'Shared'), n = store.saveMany(ui.shared.keys.map(k => db.byKey.get(k)).filter(Boolean), f.id); ui.folder = f.id; toast(n ? `${plural(n, 'site')} saved` : 'You already had all of these'); nav('stash'); },
-  savekit(b) { const k = db.kits.find(x => x.id === b.closest('[data-kit]').dataset.kit), f = store.addFolder(k.title), n = store.saveMany(k.steps.map(x => ({ ...x.site, note: x.why })), f.id); toast(n ? `${plural(n, 'site')} saved to ${k.title}` : 'You already had all of these'); },
+  keepshared() { const f = store.addFolder(ui.shared.name || 'Shared'), n = store.saveMany(ui.shared.keys.map(k => db.byKey.get(k)).filter(Boolean), f.id); ui.folder = f.id; say(n ? `${plural(n, 'site')} saved` : 'You already had all of these'); nav('stash'); },
+  savekit(b) { const k = db.kits.find(x => x.id === b.closest('[data-kit]').dataset.kit), f = store.addFolder(k.title), n = store.saveMany(k.steps.map(x => ({ ...x.site, note: x.why })), f.id); say(n ? `${plural(n, 'site')} saved to ${k.title}` : 'You already had all of these'); },
   step: b => store.step(b.closest('[data-kit]').dataset.kit, +b.dataset.i),
   arrange() { ui.arrange = !ui.arrange; refreshStash(); }, mv: b => store.move(b.closest('[data-key]').dataset.key, +b.dataset.d),
-  forget: () => toast('List cleared', store.forget()),
+  forget: () => say('List cleared', store.forget()),
   letter: b => $(`#g-${b.dataset.l === '#' ? '0' : b.dataset.l}`)?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }),
   backup() {
     ask({ title: 'Back up or move your stash', ok: '', text: 'Your stash is only in this browser. Take a copy before you clear it, or to carry it to another one.', body: `<div class="ways"><button class="btn" type="button" data-act="bjson">${icon('save')}Save a backup file</button><button class="btn" type="button" data-act="bhtml">${icon('book')}Save as browser bookmarks</button><button class="btn" type="button" data-act="blist">${icon('copy')}Copy as a plain list</button><label class="btn">${icon('open')}Load a backup file<input type="file" accept=".json,application/json" data-act="restore" class="vh"></label></div>` });
@@ -185,8 +186,8 @@ document.addEventListener('change', async e => {
   if (t.dataset.act === 'onekey') store.onekey = t.checked;
   if (t.dataset.act === 'sort') { store.setSort(t.value); relist(); }
   if (t.dataset.act === 'stashsort') { ui.order = t.value; ui.arrange = false; refreshStash(); }
-  if (t.dataset.act === 'tofolder') { let id = t.value; if (id === '+') { const f = await newFolder(); id = f ? f.id : store.item(k).folder; } store.edit(k, { folder: id }); openSheet(k); if (t.value === '+' || id) toast(id ? `Moved to ${store.folder(id).name}` : 'Moved out of its folder'); }
-  if (t.dataset.act === 'restore' && t.files[0]) try { const n = store.restore(await t.files[0].text()); dlg.ask.close(); toast(n ? `Added ${plural(n, 'site')} from the backup` : 'Everything in that file was already here'); } catch { toast('That file isn\u2019t a Parchive backup'); }
+  if (t.dataset.act === 'tofolder') { let id = t.value; if (id === '+') { const f = await newFolder(); id = f ? f.id : store.item(k).folder; } store.edit(k, { folder: id }); openSheet(k); if (t.value === '+' || id) say(id ? `Moved to ${store.folder(id).name}` : 'Moved out of its folder'); }
+  if (t.dataset.act === 'restore' && t.files[0]) try { const n = store.restore(await t.files[0].text()); dlg.ask.close(); say(n ? `Added ${plural(n, 'site')} from the backup` : 'Everything in that file was already here'); } catch { say('That file isn\u2019t a Parchive backup'); }
 });
 for (const d of Object.values(dlg)) { d.addEventListener('click', e => { if (e.target === d) d.close(); }); d.addEventListener('close', seat); }
 addEventListener('keydown', e => {

@@ -1,52 +1,8 @@
-"""Everything of the hero scene but the heads: the body, collars, the plinth, the gate and the wall of niches."""
+"""The vault: the plinth, the stone gate, the wall of niches and what stands in them."""
 import sys
 from sdf import *
-from dog import locks
 
-PIV = (0, .50, -.45); TILT = -25.7                      # where a head turns, inside its collar
-HEADS = {'left': ((-1.50, .30, -.30), -26, -5), 'mid': ((0, -.25, .34), -8, 0), 'right': ((1.50, .30, -.30), 26, 5)}
 TOP = -3.62                                             # top of the plinth
-
-def body(p):
-    m = mirror(p); x, y, z = p[..., 0], p[..., 1], p[..., 2]
-    d = ell(p, (0, 1.05, -1.95), (1.62, 1.05, 1.40))
-    d = su(d, ell(m, (1.30, 1.0, -2.25), (.74, .95, 1.05)), .35)
-    d = su(d, ell(p, (0, 3.2, -2.2), (1.5, 2.5, 1.3)), .4)
-    d = su(d, ell(m, (1.55, 4.3, -2.75), (.82, 1.3, 1.0)), .3)
-    d = su(d, cap(p, (0, .31, .06), (0, .95, -1.35), .54, .85), .35)
-    d = su(d, cap(m, (1.50, .84, -.62), (1.0, 1.15, -1.75), .54, .80), .35)
-    q = p - V(0, .45, .55)
-    k = np.clip((-.55 - z) / .3, 0, 1) * np.clip((z + 3.35) / .5, 0, 1) * np.clip((1.5 - y) / .5, 0, 1)
-    d = d - locks(q * V(.62, 1, .66), .20, .50, 5.0) * k
-    leg = cap(m, (1.28, .7, -2.85), (1.10, -1.05, -3.24), .47, .33)
-    leg = su(leg, cap(m, (1.42, .3, -2.75), (1.22, -.9, -3.05), .12, .07), .12)   # the long muscle
-    paw = ell(m, (1.10, -1.45, -3.30), (.47, .52, .30))
-    for i in range(4):
-        tx = 1.10 + (i - 1.5) * .225; ty = -1.80 + abs(i - 1.5) * .09
-        paw = su(paw, cap(m, (tx, ty + .3, -3.22), (tx, ty, -3.42), .15, .135), .035)
-        paw = ss(paw, sph(m, (tx, ty - .16, -3.45), .055), .03)
-    d = su(d, su(leg, paw, .12), .16)
-    a = m[..., 0] * 9 + y * 3                                                      # chisel strokes on the legs
-    d = d + .014 * np.clip(np.cos(a * 2.4 + np.sin(z * 8)), 0, 1)**2 * np.clip((y + 1.2) / .4, 0, 1) * np.clip((-2.5 - z) / .3, 0, 1)
-    return np.maximum(d, TOP - z) + .014 * noise(p, 2.6, 8) + .003 * noise(p, 11, 9)
-def claws(p):
-    m = mirror(p); d = 9
-    for i in range(4):
-        tx = 1.10 + (i - 1.5) * .225; ty = -1.80 + abs(i - 1.5) * .09
-        d = np.minimum(d, cap(m, (tx, ty - .10, -3.43), (tx, ty - .30, -3.585), .050, .012))
-    return d
-def collar(p, part='band'):
-    q = rot(p, 0, TILT, PIV) - V(*PIV); r = np.sqrt(q[..., 0]**2 + q[..., 1]**2); h = q[..., 2]
-    b = np.maximum(np.abs(r - .70) - .055, np.abs(h) - .15); d = b
-    for s in (-1, 1): d = su(d, np.sqrt((r - .745)**2 + (h - s * .13)**2) - .034, .02)
-    a = np.arctan2(q[..., 0], -q[..., 1]); n = 14; c = (np.floor(a / (2 * np.pi) * n) + .5) * 2 * np.pi / n
-    u = r * np.sin(a - c); w = r * np.cos(a - c)
-    if part == 'studs':
-        d = (np.abs(u) + np.abs(h) + np.maximum(w - .74, -.1) * .62 - .095) * .6
-        for s in (-1, 1): d = np.minimum(d, np.sqrt((r - .755)**2 + (h - s * .135)**2) - .030)
-        return np.maximum(d, -(r - .60))
-    d = np.maximum(d, -(r - .60))
-    return d + .006 * noise(p, 7, 3)
 
 def block(p, c, h, r=.06, seed=1, wear=.05):
     return box(p, c, h, r) + wear * noise(p, 1.7, seed) * .9 + wear * .5 * noise(p, 5, seed + 1) + .006 * noise(p, 17, seed + 2)
@@ -105,10 +61,6 @@ def flag(p, seed):
 if __name__ == '__main__':
     out = sys.argv[1]; s = float(sys.argv[2])
     from concurrent.futures import ThreadPoolExecutor
-    save(f'{out}/body.npz', body, (-2.6, -2.5, -3.7), (2.6, 5.9, .75), s * 1.5)
-    save(f'{out}/claws.npz', claws, (-1.7, -2.3, -3.7), (1.7, -1.6, -3.3), s * .6)
-    save(f'{out}/collar.npz', collar, (-1.0, -.6, -1.0), (1.0, 1.6, .15), s * .8)
-    save(f'{out}/studs.npz', lambda p: collar(p, 'studs'), (-1.0, -.6, -1.0), (1.0, 1.6, .15), s * .55)
     save(f'{out}/plinth.npz', plinth, (-2.9, -2.4, -5.5), (2.9, 4.8, -3.5), s * 2)
     for i in range(3):
         save(f'{out}/vous{i}.npz', lambda p: voussoir(p, 20 + i * 5), (-.8, -.9, 3.3), (.8, .9, 4.9), s * 1.6)

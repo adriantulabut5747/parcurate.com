@@ -1,12 +1,10 @@
-"""Frames to sheets: python3 pack.py <who> <frames dir> <plate.png> <points.json> <out dir> [meshes]"""
-import os, sys, json, numpy as np
+"""Frames to sheets: python3 pack.py <frames dir> <plate.png> <points.json> <meshes> <out dir>"""
+import sys, json, numpy as np
 from PIL import Image, ImageFilter
-from depth import grids
-who, src, plate, pts, out = sys.argv[1:6]; MESH = sys.argv[6] if len(sys.argv) > 6 else os.path.join(src, '../../mesh')
-EYE = dict(cerberus=8.5, raven=8.5, raccoon=9.5)[who]; REST = dict(raven=dict(mid=-14), raccoon=dict(mid=-8), cerberus=dict(left=-26, mid=-8, right=26))[who]
-CROP = dict(cerberus=(1200, 382, 752), raven=(1200, 300, 470), raccoon=(1200, 300, 500))[who]
-inf = json.load(open(f'{src}/info.json')); p = json.load(open(pts)); W, H, n = inf['W'], inf['H'], inf['nyaw']
-K = W / 1760; res = dict(W=W, H=H, yaw=inf['yaw'], nyaw=n, pitch=inf['pitch'], jaw=inf['jaw'], eye=EYE * K, flames=[[round(v * K, 1) for v in f] for f in p['flames']], lamp=p['lamp'] and [v * K for v in p['lamp']], fire=[1060 * K, 1340 * K, 560 * K], heads={})
+from depth import grids, REST
+src, plate, pts, meshes, out = sys.argv[1:6]
+inf = json.load(open(f'{src}/info.json')); p = json.load(open(pts)); W, H, n, h = inf['W'], inf['H'], inf['nyaw'], inf['head']
+K = W / 1760; res = dict(W=W, H=H, yaw=dict(mid=inf['yaw']), nyaw=n, pitch=inf['pitch'], jaw=inf['jaw'], eye=8.5 * K, flames=[[round(v * K, 1) for v in f] for f in p['flames']], fire=[1060 * K, 1340 * K, 560 * K], heads={})
 
 def grade(im):
     """A little bloom, warmer lights, cooler darks, and a fall-off at the edges."""
@@ -19,20 +17,13 @@ def finish(a, h, w):
     a = np.clip(a, 0, 1); a = a + .16 * (a * a * (3 - 2 * a) - a); g = a.mean(2, keepdims=True); a = g + (a - g) * 1.06          # a touch more contrast
     return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype('uint8'))
 
-pl = Image.open(plate); full = pl.convert('RGB').copy(); s = full.width / W
-for k, h in inf['heads'].items():
-    cols = 7; sh = Image.new('RGBA', (cols * h['w'], 6 * h['h']))
-    for i in range(42):
-        f = Image.open(f'{src}/{k}-{i:02d}.png').convert('RGBA'); assert f.size == (h['w'], h['h']), (k, i, f.size)
-        sh.paste(f, (i % cols * h['w'], i // cols * h['h']))
-    sh.save(f'{out}/{who}-{k}.webp', quality=88, alpha_quality=92, method=6)
-    res['heads'][k] = dict(x=h['x'], y=h['y'], w=h['w'], h=h['h'], cols=cols, rest=REST[k], pivot=h['pivot'], eyes=h['eyes'], **grids(who, k, inf, MESH))
-order = [k for k in ('left', 'right', 'mid') if k in inf['heads']]
-for k in order:                                                                 # the still picture: every head at rest
-    h = inf['heads'][k]; lo, hi = inf['yaw'][k]; i = round((REST[k] - lo) / (hi - lo) * (n - 1)); f = Image.open(f'{src}/{k}-{n + i:02d}.png').convert('RGBA')
-    f = f.resize((round(h['w'] * s), round(h['h'] * s)), Image.LANCZOS); full.paste(f, (round(h['x'] * s), round(h['y'] * s)), f)
-a, h, w = grade(pl); finish(a, h, w).save(f'{out}/{who}.webp', quality=84, method=6)
-a, h, w = grade(full); st = finish(a, h, w); st.save(f'{out}/../{who}-still.png'); st.save(f'{out}/{who}-still.webp', quality=84, method=6)
-cx, cy, r = CROP; c = st.crop([round(v * full.width / 1760) for v in (cx - r / 2, cy - r / 2, cx + r / 2, cy + r / 2)]).resize((420, 420), Image.LANCZOS); c.save(f'{out}/{who}-app.webp', quality=88, method=6)
-st.crop([round(v * full.width / 1760) for v in (880, 90, 1520, 730)]).resize((760, 760), Image.LANCZOS).save(f'{out}/{who}-card.webp', quality=84, method=6)
-json.dump(res, open(f'{out}/{who}.json', 'w'), separators=(',', ':'))
+pl = Image.open(plate); full = pl.convert('RGB').copy(); s = full.width / W; cols = 7; sh = Image.new('RGBA', (cols * h['w'], 6 * h['h']))
+for i in range(42):
+    f = Image.open(f'{src}/mid-{i:02d}.png').convert('RGBA'); assert f.size == (h['w'], h['h']), (i, f.size); sh.paste(f, (i % cols * h['w'], i // cols * h['h']))
+sh.save(f'{out}/raven-mid.webp', quality=88, alpha_quality=92, method=6)
+res['heads']['mid'] = dict(x=h['x'], y=h['y'], w=h['w'], h=h['h'], cols=cols, rest=REST, pivot=h['pivot'], eyes=h['eyes'], **grids(inf, meshes))
+lo, hi = inf['yaw']; f = Image.open(f'{src}/mid-{n + round((REST - lo) / (hi - lo) * (n - 1)):02d}.png').convert('RGBA')               # the still picture: the head at rest
+f = f.resize((round(h['w'] * s), round(h['h'] * s)), Image.LANCZOS); full.paste(f, (round(h['x'] * s), round(h['y'] * s)), f)
+a, y, x = grade(pl); finish(a, y, x).save(f'{out}/raven.webp', quality=84, method=6)
+a, y, x = grade(full); st = finish(a, y, x); st.save(f'{out}/raven-still.webp', quality=84, method=6)
+json.dump(res, open(f'{out}/raven.json', 'w'), separators=(',', ':'))

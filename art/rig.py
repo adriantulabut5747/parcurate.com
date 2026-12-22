@@ -82,6 +82,15 @@ def stone(name, dark=(.018, .019, .022), light=(.11, .105, .10), rough=(.42, .75
     rr = _n(nt, 'ShaderNodeMapRange'); rr.inputs[1].default_value = .3; rr.inputs[2].default_value = .7; rr.inputs[3].default_value = rough[0]; rr.inputs[4].default_value = rough[1]; L(math_('ADD', math_('MULTIPLY', big, k=.5), math_('MULTIPLY', grain, k=.5)), rr.inputs[0]); L(rr.outputs[0], b.inputs['Roughness'])
     bu = _n(nt, 'ShaderNodeBump'); bu.inputs['Strength'].default_value = min(1, bump * 1.5); bu.inputs['Distance'].default_value = .035 / scale ** .5; L(h, bu.inputs['Height']); L(bu.outputs[0], b.inputs['Normal'])
     return m
+def plume(name):
+    """A feather: near black, paler along the shaft and the worn edge, with a cold sheen. Points carry how far they are from the shaft and from the root."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; L = nt.links.new; b = bsdf(m); at = _n(nt, 'ShaderNodeAttribute', attribute_name='vane'); sp = _n(nt, 'ShaderNodeSeparateXYZ'); L(at.outputs[1], sp.inputs[0])
+    r = _n(nt, 'ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position = 0; e[0].color = (.13, .115, .10, 1); e[1].position = 1; e[1].color = (.070, .070, .078, 1)
+    for p, c in ((.10, (.020, .020, .024)), (.62, (.014, .015, .019)), (.88, (.026, .027, .032))): k = e.new(p); k.color = (*c, 1)
+    L(sp.outputs[0], r.inputs[0]); oi = _n(nt, 'ShaderNodeObjectInfo'); mr = _n(nt, 'ShaderNodeMapRange'); mr.inputs[3].default_value = .5; mr.inputs[4].default_value = 1.35; L(oi.outputs['Random'], mr.inputs[0])
+    mx = _n(nt, 'ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY'); mx.inputs[0].default_value = 1; L(r.outputs[0], mx.inputs[6]); L(mr.outputs[0], mx.inputs[7]); L(mx.outputs[2], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = .39; b.inputs['Specular IOR Level'].default_value = .75; b.inputs['Specular Tint'].default_value = (.84, .89, 1, 1)
+    return m
 def metal(name, col=(.12, .10, .09), rough=.38, metallic=1.0, wear=(.42, .33, .26), scale=5, bump=.12):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; L = nt.links.new; b = bsdf(m)
     tc = _n(nt, 'ShaderNodeTexCoord'); n1 = _n(nt, 'ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = scale; n1.inputs['Detail'].default_value = 8; L(tc.outputs['Object'], n1.inputs['Vector'])

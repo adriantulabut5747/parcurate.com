@@ -4,7 +4,7 @@ import { icon } from './icons.js';
 import { esc, row, fav, saveBtn, plural, ago, mark } from './ui.js';
 import { store } from './store.js';
 import { search } from './search.js';
-import { WHO, VOICE } from './mascots.js';
+import { SAYS } from './mascots.js';
 
 const count = id => db.sites.filter(s => s.cat === id).length;
 const relic = (id, lit) => `<img class="${lit ? 'lit' : 'dim'}" src="art/relics/${id}-${lit ? 'lit' : 'dim'}.webp" alt="" width="480" height="552" loading="lazy" decoding="async">`;
@@ -62,13 +62,13 @@ export function all(text = '') {
   <div id="list">${allList(text)}</div>`;
 }
 export function allList(text = '') {
-  if (text.trim()) { const r = search(text, 200); return r.total ? `<section class="group"><h2>${plural(r.total, 'match', 'matches')}<span></span></h2>${r.guess ? `<p class="fine">Nothing for \u201c${esc(text)}\u201d, so this is ${esc(r.guess)}.</p>` : ''}<ul class="sites">${(store.sort === 'shelf' ? r.sites : sorted(r.sites)).map(s => row(s, { words: r.words, where: true })).join('')}</ul></section>` : `<div class="nil"><h2>${esc(VOICE[WHO.gate].none)}</h2><p>Try a shorter word, or what the site is for.</p></div>`; }
+  if (text.trim()) { const r = search(text, 200); return r.total ? `<section class="group"><h2>${plural(r.total, 'match', 'matches')}<span></span></h2>${r.guess ? `<p class="fine">Nothing for \u201c${esc(text)}\u201d, so this is ${esc(r.guess)}.</p>` : ''}<ul class="sites">${(store.sort === 'shelf' ? r.sites : sorted(r.sites)).map(s => row(s, { words: r.words, where: true })).join('')}</ul></section>` : `<div class="nil"><h2>${esc(SAYS.none)}</h2><p>Try a shorter word, or what the site is for.</p></div>`; }
   return CATS.map(c => { const v = sorted(once(db.sites.filter(s => s.cat === c.id))); return `<section class="group"><h2><a href="#${c.id}">${esc(c.label)}</a><span>${count(c.id)}</span></h2><ul class="sites">${v.slice(0, 9).map(s => row(s)).join('')}</ul>${v.length > 9 ? `<p><a class="go" href="#${c.id}">All ${count(c.id)} in ${esc(c.label)} ${icon('next')}</a></p>` : ''}</section>`; }).join('');
 }
 
 /* ---------- stash ---------- */
 export function stash(folder = null, order = 'mine', arrange = false) {
-  const v = VOICE[WHO.stash], F = store.folders, here = store.in(folder), f = folder && store.folder(folder);
+  const v = SAYS, F = store.folders, here = store.in(folder), f = folder && store.folder(folder);
   const show = order === 'az' ? [...here].sort((a, b) => fold(a.name).localeCompare(fold(b.name))) : order === 'new' ? [...here].sort((a, b) => b.at - a.at) : here;
   const chip = (id, name, n) => `<button type="button" class="chip" data-folder="${id ?? '*'}" aria-pressed="${folder === id}">${esc(name)}<b>${n}</b></button>`;
   return `<section class="den"><div class="scene" id="stashScene"></div><div class="front"><h1>Your stash</h1><p>${esc(store.saved.length ? v.stash : v.empty)}</p>

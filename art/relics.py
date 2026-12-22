@@ -239,7 +239,7 @@ def do_mesh(out, step, names):
     os.makedirs(out, exist_ok=True)
     for n in names:
         for part, f, _ in RELICS[n]: save(f'{out}/{n}-{part}.npz', f, *B1, step * (.55 if (n, part) in FINE else 1))
-def do_render(src, out, W, H, sm, names, niches='/home/user/work/out/mesh/'):
+def do_render(src, out, W, H, sm, names, niches='out/mesh/'):
     import bpy, math, time; from rig import reset, load, area, point, camera, render, stone, EMBER, MOON
     os.makedirs(out, exist_ok=True)
     for i, n in enumerate(names):
