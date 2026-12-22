@@ -21,6 +21,12 @@ decodeURIComponent(location.hash.slice(1)).split('~').forEach(async (one, n) => 
     if (s[0] === 'w') await wait(+a);
     if (s[0] === 'k') (D.activeElement || D.body).dispatchEvent(new W.KeyboardEvent('keydown', { key: a, bubbles: true, cancelable: true }));
     if (s[0] === 't') { const [x, v] = a.split('='), i = q(x); if (i) { i.focus(); i.value = v; i.dispatchEvent(new W.Event('input', { bubbles: true })); } }
+    if (s[0] === 'A') {
+      const all = x => [...D.querySelectorAll(x)], tag = e => e.tagName + '.' + e.className + ' ' + (e.textContent || e.placeholder || '').trim().slice(0, 16), box = e => e.getBoundingClientRect(), ctl = all('button,a,input,select,textarea').filter(e => box(e).width);
+      log(n + ' unnamed: ' + ctl.filter(e => !(e.innerText || '').trim() && !e.getAttribute('aria-label') && !e.labels?.length).map(tag).join(', '));
+      log(n + ' small: ' + [...new Set(ctl.filter(e => box(e).height < 24 || box(e).width < 24).map(tag))].slice(0, 6).join(', ') + ' under44: ' + [...new Set(ctl.filter(e => box(e).height < 40).map(e => e.tagName + '.' + e.className))].slice(0, 8).join(', '));
+      log(n + ' twice: ' + all('[id]').map(e => e.id).filter((x, i, z) => z.indexOf(x) !== i).join(',') + ' alt: ' + all('img:not([alt])').length + ' heads: ' + all('h1,h2,h3').filter(e => box(e).width).map(e => e.tagName[1]).join(''));
+    }
     if (s[0] === 'e') { try { log(n + ' ' + JSON.stringify(W.eval(a))); } catch (e) { log(n + ' eval: ' + e.message); } }
     await wait(250);
   }

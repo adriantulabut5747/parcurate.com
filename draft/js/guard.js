@@ -1,5 +1,5 @@
-// The guard: a drawn scene with a head (or three) that can look anywhere.
-// Each head was rendered in 13 turns by 3 tilts, with a rough map of its depth. For any look in between, the nearest
+// The guard: a drawn scene with a head that can look anywhere.
+// The head was rendered in 13 turns by 3 tilts, with a rough map of its depth. For any look in between, the nearest
 // pictures are bent to that exact angle and mixed, so a turn is smooth and has no double edges. Then the live light
 // goes on top: eyes, flames and sparks.
 export class Guard {
@@ -43,7 +43,7 @@ export class Guard {
   }
   nod() { this.kick = 5; this.wake(); }
   puzzled(v) { if (this.mood === 'call') return; this.mood = v ? 'puzzled' : 'idle'; this.wake(); }
-  call() {                                              // bark, caw or chatter; resolves at the widest moment
+  call() {                                              // opens the bill and caws; resolves at the widest moment
     if (!this.set) return Promise.resolve();
     this.mood = 'call'; this.callAt = performance.now(); this.wake();
     return new Promise(r => setTimeout(r, this.calm.matches ? 0 : 420));
@@ -117,7 +117,6 @@ export class Guard {
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (!this.calm.matches) {
       S.flames.forEach(([x, y], i) => { const f = .62 + .2 * Math.sin(now / 210 + i * 2.1) + .14 * Math.sin(now / 71 + i * 5) , r = S.W * .026 * (.9 + f * .2); g.globalAlpha = .30 * f; g.drawImage(this.glow, x - r, y - r, r * 2, r * 2); });
-      if (S.lamp) { const f = .7 + .16 * Math.sin(now / 260) + .1 * Math.sin(now / 83), r = S.W * .085 * (.95 + f * .1); g.globalAlpha = .34 * f; g.drawImage(this.glow, S.lamp[0] - r, S.lamp[1] - r, r * 2, r * 2); }
       this.embers(now);
     }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';

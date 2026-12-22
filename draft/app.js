@@ -8,14 +8,14 @@ import { search, searchBox } from './js/search.js';
 import * as page from './js/pages.js';
 import { stage } from './js/stage.js';
 import { caret } from './js/guard.js';
-import { WHO, VOICE } from './js/mascots.js';
+import { NAME, SAYS } from './js/mascots.js';
 
 const view = $('#view'), body = document.body, dlg = { find: $('#find'), sheet: $('#sheet'), fetch: $('#fetch'), ask: $('#ask') };
 const ui = { folder: null, order: 'mine', arrange: false, find: '', term: null, shared: null };
 let at = { page: 'home', id: '' };
 
 /* ---------- mascots ---------- */
-const gate = stage($('#gateScene'), WHO.gate, { eager: true }); let den = null, courier = null;
+const gate = stage($('#gateScene'), NAME, { eager: true }); let den = null, courier = null;
 const later = f => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 600));
 addEventListener('load', () => later(() => { if (!navigator.connection?.saveData) gate.ready(); }));
 addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (document.activeElement !== q) gate.look(e.clientX, e.clientY); den?.look(e.clientX, e.clientY); }, { passive: true });
@@ -37,7 +37,7 @@ async function draw() {
   view.innerHTML = p === 'home' ? page.home() : p === 'cat' ? page.category(at.id) : p === 'all' ? page.all(ui.find) : p === 'stash' ? page.stash(ui.folder, ui.order, ui.arrange) : p === 'recent' ? page.recent() : p === 'kits' ? page.kits(at.id) : p === 'shared' ? page.shared(ui.shared) : '';
   if (p === 'glossary') view.innerHTML = await page.words();
   const s = $('[data-act=sort]', view); if (s) s.value = store.sort;
-  if (p === 'stash') { den = stage($('#stashScene'), WHO.stash); den.ready(); }
+  if (p === 'stash') { den = stage($('#stashScene'), NAME); den.ready(); }
   if (p === 'home') torch($('#wall'));
   const shelf = $('.shelf', view), on = shelf && $('.on', shelf); if (on) shelf.scrollLeft = on.offsetLeft - (shelf.clientWidth - on.offsetWidth) / 2;
   if (ui.term) { const t = $(`[data-t="${ui.term.i}"]`, view); ui.term = null; if (t) { t.scrollIntoView({ block: 'center' }); t.classList.add('lit'); } }
@@ -96,8 +96,8 @@ function openFind() { dlg.find.showModal(); findBox.draw(); fq.focus(); fq.selec
 const had = []; let hunting = 0;
 $('#from').innerHTML = `<option value="">anywhere</option>${CATS.map(c => `<option value="${c.id}">${esc(c.label)}</option>`).join('')}`;
 async function openFetch(from = '') {
-  $('#fth').textContent = VOICE[WHO.fetch].fetch; $('#from').value = from; $('#caught').innerHTML = ''; dlg.fetch.showModal();
-  courier ||= stage($('#fetchScene'), WHO.fetch); await Promise.race([courier.ready(), new Promise(r => setTimeout(r, 1200))]); hunt();
+  $('#fth').textContent = SAYS.fetch; $('#from').value = from; $('#caught').innerHTML = ''; dlg.fetch.showModal();
+  courier ||= stage($('#fetchScene'), NAME); await Promise.race([courier.ready(), new Promise(r => setTimeout(r, 1200))]); hunt();
 }
 async function hunt() {
   const me = ++hunting, from = $('#from').value; let pool = db.picks.filter(s => !from || s.cat === from); const fresh = pool.filter(s => !had.includes(s.key) && !store.opened(s.key)); if (fresh.length) pool = fresh; else pool = pool.filter(s => s.key !== had.at(-1));
