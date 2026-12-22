@@ -17,8 +17,7 @@ export class Guard {
     return this.sets[who] = (async () => {
       const m = await (await fetch(`${this.base}${who}.json`)).json();
       const heads = await Promise.all(Object.entries(m.heads).map(async ([k, h]) => {
-        const got = await fetch(`${this.base}${who}-${k}.webp`); if (!got.ok) throw new Error(got.status);
-        const img = new Image(), url = URL.createObjectURL(await got.blob()); img.src = url; await img.decode(); URL.revokeObjectURL(url);      // read as a file, so WebGL may use it anywhere the page is framed
+        const img = await picture(`${this.base}${who}-${k}.webp`);
         return { k, ...h, img, yaw: m.yaw[k], cols: h.cols, s: { y: h.rest, p: 0, r: 0, vy: 0, vp: 0, vr: 0, jaw: 0, vj: 0 }, to: { y: h.rest, p: 0, r: 0, jaw: 0 }, lag: k === 'mid' ? 1 : .72 };
       }));
       return { ...m, heads, who };
@@ -136,6 +135,13 @@ export class Guard {
 }
 
 // Bends a picture of a head to a nearby angle, using the depth map that came with it.
+// read as a file first, so WebGL may use it wherever the page is framed; a plain image if that is refused
+async function picture(src) {
+  const img = new Image();
+  try { const r = await fetch(src); if (!r.ok) throw 0; const url = URL.createObjectURL(await r.blob()); img.src = url; await img.decode(); URL.revokeObjectURL(url); } catch { img.src = src; await img.decode(); }
+  return img;
+}
+
 const VS = `attribute vec2 g;attribute float d;uniform vec4 box,cell;uniform vec2 full;uniform vec3 at;uniform mat3 m;uniform float reach;varying vec2 uv;
 void main(){float k=full.x*1.25,cx=full.x*(.5+2.55/14.),y=at.y+(d-.5)*2.*reach,far=y+17.5;vec2 p=box.xy+g*box.zw;
 vec3 v=m*(vec3((p.x-cx)*far/k,y,(full.y*.5-p.y)*far/k-1.2)-at)+at;far=v.y+17.5;
