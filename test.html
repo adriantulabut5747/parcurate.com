@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Turn test</title><style>body{background:#111;color:#ddd;margin:8px;font:12px sans-serif}main{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}figure{margin:0}canvas{width:100%}</style></head><body><main></main><script type="module">
+import { Guard } from './guard.js';
+const who = location.hash.slice(1) || 'raven', root = document.createElement('div'); root.innerHTML = '<canvas></canvas>'; document.body.append(root); root.style.display = 'none';
+const g = new Guard(root, 'art/'); g.wake = () => {}; const plate = new Image(); plate.src = `art/${who}.webp`; await plate.decode(); await g.show(who);
+g.calm = { matches: true };
+for (const [y, p, j] of [[-44, 0, 0], [-40, 0, 0], [-36, 0, 0], [-32, 0, 0], [-12, 0, 0], [-4, -7, 0], [4, 8, 0], [20, -12, 0], [36, 0, 0], [44, 12, 0], [-14, 0, .5], [-14, 0, 1]]) {
+  for (const h of g.set.heads) h.s = { ...h.s, y: Math.max(h.yaw[0], Math.min(h.yaw[1], j ? h.rest : y)), p, r: 0, jaw: j };
+  g.draw(0); const f = document.createElement('figure'), c = document.createElement('canvas'), W = g.cv.width, s = plate.naturalWidth / W, X = W * .5, Y = 0, w = W * .36, hh = W * .30; c.width = 480; c.height = 400;
+  const x = c.getContext('2d'); x.drawImage(plate, X * s, Y * s, w * s, hh * s, 0, 0, 480, 400); x.drawImage(g.cv, X, Y, w, hh, 0, 0, 480, 400); f.append(c, `yaw ${y} tilt ${p} mouth ${j} ${g.bend ? 'bent' : 'plain'}`); document.querySelector('main').append(f);
+}
+document.title = 'ready';
+</script></body></html>
