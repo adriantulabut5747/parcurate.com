@@ -26,8 +26,10 @@ export const row = (s, { words, tail = '', where = false } = {}) => `<li class="
 export const find = k => db.byKey.get(k) || store.item(k) || store.opened(k) || db.setup.find(s => s.key === k);
 
 let gone; const box = $('#toast');
+// an open dialog covers the page and blocks presses on it, so the message sits inside the top one
+export const seat = () => { const to = [...document.querySelectorAll('dialog[open]')].pop() || document.body; if (box.parentNode !== to) to.append(box); };
 export function toast(text, undo) {
-  clearTimeout(gone); box.innerHTML = `<p>${esc(text)}</p>${undo ? '<button type="button">Undo</button>' : ''}`; box.classList.add('on');
+  seat(); clearTimeout(gone); box.innerHTML = `<p>${esc(text)}</p>${undo ? '<button type="button">Undo</button>' : ''}`; box.classList.add('on');
   if (undo) $('button', box).onclick = () => { undo(); box.classList.remove('on'); };
   gone = setTimeout(() => box.classList.remove('on'), undo ? 6000 : 3000);
 }

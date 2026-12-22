@@ -2,7 +2,7 @@
 // It lives in this browser only (localStorage). Nothing is sent anywhere.
 import { keyOf } from './data.js';
 const KEY = 'parchive', OLD = 'hwr_bookmarks', MAX_RECENT = 60;
-const blank = () => ({ v: 1, folders: [], saved: [], recent: [], kits: {}, sort: 'shelf', view: {} });
+const blank = () => ({ v: 1, folders: [], saved: [], recent: [], kits: {}, sort: 'shelf', onekey: true });
 const subs = new Set(); let broken = false, state = read();
 
 function read() {
@@ -18,7 +18,7 @@ function clean(o) {
   const ids = new Set(folders.map(f => f.id)), seen = new Set();
   const saved = (Array.isArray(o.saved) ? o.saved : []).filter(site).map(x => ({ key: keyOf(x.link), link: x.link, name: txt(x.name, 120), icon: /^(https?:)?\//i.test(x.icon || '') ? x.icon : '', sub: txt(x.sub, 160), cat: txt(x.cat, 24), note: txt(x.note, 400), folder: ids.has(x.folder) ? x.folder : '', at: +x.at || Date.now() })).filter(x => !seen.has(x.key) && seen.add(x.key));
   const recent = (Array.isArray(o.recent) ? o.recent : []).filter(site).map(x => ({ key: keyOf(x.link), link: x.link, name: txt(x.name, 120), icon: /^(https?:)?\//i.test(x.icon || '') ? x.icon : '', sub: txt(x.sub, 160), cat: txt(x.cat, 24), at: +x.at || 0, n: +x.n || 1 })).slice(0, MAX_RECENT);
-  return { ...b, folders, saved, recent, kits: o.kits && typeof o.kits === 'object' ? o.kits : {}, sort: ['shelf', 'az', 'opened'].includes(o.sort) ? o.sort : 'shelf' };
+  return { ...b, folders, saved, recent, kits: o.kits && typeof o.kits === 'object' ? o.kits : {}, sort: ['shelf', 'az', 'opened'].includes(o.sort) ? o.sort : 'shelf', onekey: o.onekey !== false };
 }
 function adopt(s) {                                       // bookmarks kept by the old Web Resources pages
   try { const old = JSON.parse(localStorage.getItem(OLD) || '[]'); if (old.length) return clean({ ...s, saved: old.map(b => ({ ...b, at: b.savedAt })) }); } catch {}
@@ -33,6 +33,7 @@ export const store = {
   get broken() { return broken; },
   get saved() { return state.saved; }, get folders() { return state.folders; }, get recent() { return state.recent; }, get sort() { return state.sort; },
   setSort(v) { state.sort = v; commit(); },
+  get onekey() { return state.onekey; }, set onekey(v) { state.onekey = !!v; commit(); },
   has: k => state.saved.some(x => x.key === k), item: k => state.saved.find(x => x.key === k), folder: id => state.folders.find(f => f.id === id),
   opened: k => state.recent.find(x => x.key === k),
   in: id => id == null ? state.saved : state.saved.filter(x => x.folder === id),

@@ -3,7 +3,7 @@ import './js/icons.js';
 import { icon } from './js/icons.js';
 import { db, load, catOf, CATS, groupName, similar, ofTheDay } from './js/data.js';
 import { store, bookmarksHtml, packFolder, unpackFolder } from './js/store.js';
-import { $, esc, html, fav, row, find, toast, copy, saveFile, calm, inPreview, plural } from './js/ui.js';
+import { $, esc, html, fav, row, find, toast, seat, copy, saveFile, calm, inPreview, plural } from './js/ui.js';
 import { search, searchBox } from './js/search.js';
 import * as page from './js/pages.js';
 import { stage } from './js/stage.js';
@@ -118,7 +118,7 @@ function openSheet(k) {
     ${it ? `<div class="keep"><label>Folder<select data-act="tofolder"><option value="">Loose</option>${store.folders.map(f => `<option value="${f.id}"${f.id === it.folder ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}<option value="+">New folder…</option></select></label><label>Note to yourself<textarea data-act="note" rows="2" maxlength="400" placeholder="Why you kept it">${esc(it.note)}</textarea></label></div>` : ''}
     <dl class="facts">${catOf[full.cat] ? `<div><dt>Shelf</dt><dd><a href="#${full.cat}">${esc(catOf[full.cat].label)}</a>${full.group ? `, ${esc(groupName(full))}` : ''}</dd></div>` : ''}${seen ? `<div><dt>Opened</dt><dd>${plural(seen.n, 'time')} from here</dd></div>` : ''}${full.tags?.length ? `<div><dt>Tagged</dt><dd>${[...new Set(full.tags)].slice(0, 8).map(t => `<button class="link" type="button" data-act="tag">${esc(t)}</button>`).join(' ')}</dd></div>` : ''}</dl>
     ${like.length ? `<h3>On the same shelf</h3><ul class="sites">${like.map(x => row(x)).join('')}</ul>` : ''}</div>`;
-  if (!dlg.sheet.open) dlg.sheet.showModal(); dlg.sheet.scrollTop = 0;
+  if (!dlg.sheet.open) dlg.sheet.showModal(); dlg.sheet.scrollTop = 0; seat();
 }
 
 /* ---------- small questions ---------- */
@@ -165,7 +165,7 @@ const act = {
     ask({ title: 'Back up or move your stash', ok: '', text: 'Your stash is only in this browser. Take a copy before you clear it, or to carry it to another one.', body: `<div class="ways"><button class="btn" type="button" data-act="bjson">${icon('save')}Save a backup file</button><button class="btn" type="button" data-act="bhtml">${icon('book')}Save as browser bookmarks</button><button class="btn" type="button" data-act="blist">${icon('copy')}Copy as a plain list</button><label class="btn">${icon('open')}Load a backup file<input type="file" accept=".json,application/json" data-act="restore" class="vh"></label></div>` });
   },
   bjson: () => saveFile('parchive-stash.json', store.backup(), 'application/json'), bhtml: () => saveFile('parchive-bookmarks.html', bookmarksHtml(), 'text/html'), blist: () => copy(shareText('My Parchive stash', store.saved), 'List copied'),
-  keys: () => ask({ title: 'Keyboard shortcuts', ok: '', body: '<dl class="keys"><div><dt><kbd>/</kbd></dt><dd>Search from anywhere</dd></div><div><dt><kbd>R</kbd></dt><dd>Fetch a random site</dd></div><div><dt><kbd>S</kbd></dt><dd>Open your stash</dd></div><div><dt><kbd>G</kbd></dt><dd>Open the glossary</dd></div><div><dt><kbd>H</kbd></dt><dd>Back to the gate</dd></div><div><dt><kbd>Esc</kbd></dt><dd>Close whatever is open</dd></div></dl>' }),
+  keys: () => ask({ title: 'Keyboard shortcuts', ok: '', body: '<dl class="keys"><div><dt><kbd>/</kbd></dt><dd>Search from anywhere</dd></div><div><dt><kbd>R</kbd></dt><dd>Fetch a random site</dd></div><div><dt><kbd>S</kbd></dt><dd>Open your stash</dd></div><div><dt><kbd>G</kbd></dt><dd>Open the glossary</dd></div><div><dt><kbd>H</kbd></dt><dd>Back to the gate</dd></div><div><dt><kbd>?</kbd></dt><dd>Show this list</dd></div><div><dt><kbd>Esc</kbd></dt><dd>Close whatever is open</dd></div></dl><label class="tog"><input type="checkbox" data-act="onekey"' + (store.onekey ? ' checked' : '') + '>Use the single key shortcuts</label>' }),
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (b && b.tagName === 'BUTTON') { e.preventDefault(); act[b.dataset.act]?.(b); return; }
@@ -182,17 +182,18 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async e => {
   const t = e.target, k = t.closest('[data-key]')?.dataset.key;
   if (t.id === 'gcat') $('#list').innerHTML = page.wordList($('#gfilter').value, t.value);
+  if (t.dataset.act === 'onekey') store.onekey = t.checked;
   if (t.dataset.act === 'sort') { store.setSort(t.value); relist(); }
   if (t.dataset.act === 'stashsort') { ui.order = t.value; ui.arrange = false; refreshStash(); }
   if (t.dataset.act === 'tofolder') { let id = t.value; if (id === '+') { const f = await newFolder(); id = f ? f.id : store.item(k).folder; } store.edit(k, { folder: id }); openSheet(k); if (t.value === '+' || id) toast(id ? `Moved to ${store.folder(id).name}` : 'Moved out of its folder'); }
   if (t.dataset.act === 'restore' && t.files[0]) try { const n = store.restore(await t.files[0].text()); dlg.ask.close(); toast(n ? `Added ${plural(n, 'site')} from the backup` : 'Everything in that file was already here'); } catch { toast('That file isn\u2019t a Parchive backup'); }
 });
-for (const d of Object.values(dlg)) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+for (const d of Object.values(dlg)) { d.addEventListener('click', e => { if (e.target === d) d.close(); }); d.addEventListener('close', seat); }
 addEventListener('keydown', e => {
   if (e.defaultPrevented || e.altKey) return; const typing = e.target.matches('input,textarea,select');
-  if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); if (Object.values(dlg).some(d => d.open)) return; if (at.page === 'home' && $('#gate').getBoundingClientRect().bottom > 260) q.focus(); else openFind(); return; }
-  if (typing || e.metaKey || e.ctrlKey || Object.values(dlg).some(d => d.open)) return;
-  const k = e.key.toLowerCase(); if (k === 'r') openFetch(); else if (k === 's') nav('stash'); else if (k === 'g') nav('glossary'); else if (k === 'h') nav('home');
+  if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && store.onekey)) { e.preventDefault(); if (Object.values(dlg).some(d => d.open)) return; if (at.page === 'home' && $('#gate').getBoundingClientRect().bottom > 260) q.focus(); else openFind(); return; }
+  if (typing || !store.onekey || e.metaKey || e.ctrlKey || Object.values(dlg).some(d => d.open)) return;
+  const k = e.key.toLowerCase(); if (k === 'r') openFetch(); else if (k === 's') nav('stash'); else if (k === 'g') nav('glossary'); else if (k === 'h') nav('home'); else if (k === '?') act.keys();
 });
 
 load().then(() => go(true)).catch(() => { view.innerHTML = '<div class="nil"><h2>The list didn\u2019t load</h2><p>Check your connection, then try again.</p><div class="acts"><button class="btn hot" type="button" data-act="reload">Try again</button></div></div>'; });
