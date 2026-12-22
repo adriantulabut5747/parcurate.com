@@ -138,12 +138,12 @@ void main(){float k=full.x*1.25,cx=full.x*(.5+2.55/14.),y=at.y+(d-.5)*2.*reach,f
 vec3 v=m*(vec3((p.x-cx)*far/k,y,(full.y*.5-p.y)*far/k-1.2)-at)+at;far=v.y+17.5;
 vec2 o=vec2(cx+k*v.x/far,full.y*.5-k*(v.z+1.2)/far)-box.xy;gl_Position=vec4(o.x/box.z*2.-1.,1.-o.y/box.w*2.,clamp(v.y/5.,-1.,1.),1.);uv=cell.xy+g*cell.zw;}`;
 const FS = `precision mediump float;varying highp vec2 uv;uniform sampler2D t;uniform float w;void main(){vec4 c=texture2D(t,uv);if(c.a<.02)discard;gl_FragColor=c*w;}`;
-class Bend {
+export class Bend {
   static make() { try { return new Bend(); } catch { return null; } }
   constructor() {
-    const cv = this.cv = document.createElement('canvas'), gl = this.gl = cv.getContext('webgl', { alpha: true, depth: true, antialias: false }); if (!gl) throw 0;
+    const cv = this.cv = document.createElement('canvas'), gl = this.gl = cv.getContext('webgl', { alpha: true, depth: true, antialias: false }); if (!gl) throw new Error('no WebGL');
     const p = this.p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); }
-    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw 0; gl.useProgram(p);
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) + gl.getAttachedShaders(p).map(o => gl.getShaderInfoLog(o))); gl.useProgram(p);
     this.u = Object.fromEntries(['box', 'cell', 'full', 'at', 'm', 'reach', 'w'].map(k => [k, gl.getUniformLocation(p, k)])); this.a = [gl.getAttribLocation(p, 'g'), gl.getAttribLocation(p, 'd')]; this.a.forEach(a => gl.enableVertexAttribArray(a));
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); this.grids = {};
   }

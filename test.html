@@ -8,5 +8,7 @@ for (const [y, p, j] of [[-44, 0, 0], [-40, 0, 0], [-36, 0, 0], [-32, 0, 0], [-1
   g.draw(0); const f = document.createElement('figure'), c = document.createElement('canvas'), W = g.cv.width, s = plate.naturalWidth / W, X = W * .5, Y = 0, w = W * .36, hh = W * .30; c.width = 480; c.height = 400;
   const x = c.getContext('2d'); x.drawImage(plate, X * s, Y * s, w * s, hh * s, 0, 0, 480, 400); x.drawImage(g.cv, X, Y, w, hh, 0, 0, 480, 400); f.append(c, `yaw ${y} tilt ${p} mouth ${j} ${g.bend ? 'bent' : 'plain'}`); document.querySelector('main').append(f);
 }
-document.title = 'ready';
+const t = document.createElement('canvas'), gl = t.getContext('webgl') || t.getContext('experimental-webgl'); let msg = gl ? 'webgl ok ' + gl.getParameter(gl.MAX_TEXTURE_SIZE) : 'no webgl here';
+if (gl) { try { Object.getPrototypeOf(g); } catch {} }
+import('./guard.js').then(m => { try { if (m.Bend) new m.Bend(); msg += ' bend ok'; } catch (e) { msg += ' bend failed: ' + (e.message || e); } document.title = msg; });
 </script></body></html>
