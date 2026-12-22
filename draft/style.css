@@ -217,7 +217,7 @@ dialog .toast{top:16px;bottom:auto;transform:translate(-50%,-30px)}
 @media(min-width:560px) and (max-width:799px){.wall{grid-template-columns:repeat(4,1fr)}}
 @media(min-width:800px){
   :root{--pad:32px;--bar:70px}
-  .dock{display:none}.bar{gap:34px}.logo{font-size:33px}
+  .dock{display:none}.bar{gap:34px;padding-inline:max(var(--pad),calc(50vw - 640px))}.logo{font-size:33px}
   .bar nav{display:flex;gap:6px}.bar nav a{position:relative;display:flex;align-items:center;gap:8px;height:var(--bar);padding:0 14px;color:var(--dust);font-weight:500;text-decoration:none;transition:color .2s}.bar nav a:hover,.bar nav [aria-current]{color:var(--bone)}
   .bar nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;background:var(--red);transform:scaleX(0);transition:transform .35s var(--ease)}.bar nav [aria-current]::after{transform:none}
   .seek{min-width:210px}.seek span{display:block}.seek kbd{display:inline-grid;margin-left:auto}
