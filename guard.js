@@ -68,6 +68,8 @@ export class Guard {
         if (e > 1500 && i === 0) this.mood = 'idle';
       }
       to.y = Math.max(h.yaw[0], Math.min(h.yaw[1], to.y)); to.p = Math.max(S.pitch[0], Math.min(S.pitch[2], to.p));
+      const off = (v, a, b) => { const u = (v - a) / (b - a), k = Math.floor(u), f = u - k; return f > .38 && f < .62 ? a + (k + (f < .5 ? .38 : .62)) * (b - a) : v; };      // come to rest nearer one picture than two
+      to.y = off(to.y, h.yaw[0], h.yaw[0] + (h.yaw[1] - h.yaw[0]) / (S.nyaw - 1)); to.p = to.p < 0 ? off(to.p, S.pitch[0], 0) : off(to.p, 0, S.pitch[2]);
     });
   }
 
@@ -102,7 +104,7 @@ export class Guard {
       }
       const eyes = [0, 3].map(o => { let x = 0, y = 0, c = 0, t = 0; for (const [f, w] of list) { const e = h.eyes[f]; x += e[o] * w; y += e[o + 1] * w; c += e[o + 2] * w; t += w; } return [x / t, y / t, c / t]; });
       const px = h.pivot[0], py = h.pivot[1]; g.save(); g.translate(px, py); g.rotate(s.r * Math.PI / 180); g.translate(-px, -py);
-      let use = list.map(([f, w]) => [f, s.jaw > .02 ? w : w ** 2.4]).filter(q => q[1] > .002); const sum = use.reduce((a, q) => a + q[1], 0); use = use.map(([f, w]) => [f, w / sum]);
+      let use = list.map(([f, w]) => [f, s.jaw > .02 ? w : w ** 5]).filter(q => q[1] > .0004); const sum = use.reduce((a, q) => a + q[1], 0); use = use.map(([f, w]) => [f, w / sum]);
       const pose = f => f >= base ? [h.rest, 0] : [h.yaw[0] + (h.yaw[1] - h.yaw[0]) * (f % n) / (n - 1), S.pitch[Math.floor(f / n)]];
       if (h.gl) g.drawImage(this.bend.draw(S, h, use, pose, h.yaw[0] + (h.yaw[1] - h.yaw[0]) * fx / (n - 1), s.p, base), 0, 0, h.w, h.h, h.x, h.y, h.w, h.h);
       else { const f = use.sort((a, b) => b[1] - a[1])[0][0]; g.drawImage(h.img, f % h.cols * h.w, Math.floor(f / h.cols) * h.h, h.w, h.h, h.x, h.y, h.w, h.h); }
