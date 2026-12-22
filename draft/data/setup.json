@@ -1,0 +1,37 @@
+[
+ {
+  "name": "Brave",
+  "tag": "A browser",
+  "blurb": "Blocks ads and trackers out of the box, so there is nothing to install on top.",
+  "icon": "https://www.google.com/s2/favicons?domain=brave.com&sz=64",
+  "link": "https://brave.com/"
+ },
+ {
+  "name": "uBlock Origin",
+  "tag": "An ad blocker",
+  "blurb": "The strongest free one there is. Best on Firefox or Brave.",
+  "icon": "https://www.google.com/s2/favicons?domain=ublockorigin.com&sz=64",
+  "link": "https://ublockorigin.com/"
+ },
+ {
+  "name": "NordVPN",
+  "tag": "A VPN",
+  "blurb": "Fast, audited, keeps no logs, with servers in over 100 countries.",
+  "icon": "https://www.google.com/s2/favicons?domain=nordvpn.com&sz=64",
+  "link": "https://nordvpn.com/"
+ },
+ {
+  "name": "Bitwarden",
+  "tag": "A password manager",
+  "blurb": "Open source, and the free plan has no real limits.",
+  "icon": "https://www.google.com/s2/favicons?domain=bitwarden.com&sz=64",
+  "link": "https://bitwarden.com/"
+ },
+ {
+  "name": "Malwarebytes",
+  "tag": "A malware scanner",
+  "blurb": "Run it on anything you download from a site you don’t know.",
+  "icon": "https://www.google.com/s2/favicons?domain=malwarebytes.com&sz=64",
+  "link": "https://www.malwarebytes.com/"
+ }
+]
