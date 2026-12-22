@@ -218,7 +218,7 @@ textarea,.askbox input[name=v]{width:100%;padding:11px 13px;border:1px solid var
   .bar nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;background:var(--red);transform:scaleX(0);transition:transform .35s var(--ease)}.bar nav [aria-current]::after{transform:none}
   .seek{min-width:210px}.seek span{display:block}.seek kbd{display:inline-grid;margin-left:auto}
   .gate{padding:0;height:clamp(540px,50vw,min(calc(100svh - 150px),940px))}
-  .gate .scene,.fetch .scene{width:max(100vw,190svh);left:auto;right:0}
+  .gate .scene{width:max(100vw,1080px);left:auto;right:0}.fetch .scene{width:max(100vw,190svh);left:auto;right:0}
   .fetch .scene{top:50%;transform:translateY(-50%)}
   .gate .scene::after{background:linear-gradient(90deg,rgba(12,10,9,.94) 8%,rgba(12,10,9,.66) 34%,transparent 52%),linear-gradient(transparent 82%,var(--ground))}
   .gate .front{position:absolute;left:max(40px,calc(50vw - 640px));top:50%;transform:translateY(-52%);width:min(500px,39vw);padding:0}
