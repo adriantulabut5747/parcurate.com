@@ -1,17 +1,17 @@
 // Everything the site knows: sites.json (one entry per site), the glossary, the starter kits and the setup list.
-// To add a category: one line in CATS, its group names in GROUPS, and two pictures in art/relics (name-dim.webp, name-lit.webp).
+// To add a topic: one line in CATS, its group names in GROUPS, and one picture in art/topics (id.webp).
 export const CATS = [
-  { id: 'ai', label: 'AI tools', line: 'Chatbots, picture makers, voices, and a few things nobody asked for.' },
-  { id: 'movies', label: 'Movies', line: 'What to watch, where to watch it and how to watch it together.' },
-  { id: 'anime', label: 'Anime', line: 'New shows, old shows and a shelf of cartoons.' },
-  { id: 'asiandrama', label: 'Asian drama', line: 'Clear the weekend. You said one episode.' },
-  { id: 'manga', label: 'Manga', line: 'Manga, manhwa and comics, all for reading in the browser.' },
-  { id: 'gaming', label: 'Gaming', line: 'Stores, mods, emulators and the tools around them.' },
-  { id: 'webgaming', label: 'Web games', line: 'Plays in the tab you already have open. Chess and cubing live here too.' },
-  { id: 'music', label: 'Music', line: 'Playlists, tuners, tabs, and help with that song stuck in your head.' },
-  { id: 'parcode', label: 'Parcode', line: 'Learn it, build it, break it, put it online.' },
-  { id: 'torrenting', label: 'Torrents', line: 'Torrent sites and game price trackers. Read the glossary before you go in.' },
-  { id: 'fun', label: 'Fun', line: 'No use at all. That is the point.' },
+  { id: 'ai', label: 'AI tools', line: 'Chatbots, image and video generators, voices, search and prompts.' },
+  { id: 'movies', label: 'Movies', line: 'Streaming, finding something to watch, watch parties and subtitles.' },
+  { id: 'anime', label: 'Anime', line: 'Anime streaming, subscriptions and classic cartoons.' },
+  { id: 'asiandrama', label: 'Asian drama', line: 'K-dramas, C-dramas and the services that stream them.' },
+  { id: 'manga', label: 'Manga', line: 'Manga, manhwa and comics you can read in the browser.' },
+  { id: 'gaming', label: 'Gaming', line: 'Stores, mods, emulators and tools for PC and console players.' },
+  { id: 'webgaming', label: 'Web games', line: 'Games that run in a browser tab, plus chess and speedcubing.' },
+  { id: 'music', label: 'Music', line: 'Playlists, music tools, guitar tabs and tuners.' },
+  { id: 'parcode', label: 'Coding', line: 'Courses, editors, libraries, design and hosting for people who code.' },
+  { id: 'torrenting', label: 'Torrents', line: 'Torrent indexes and price trackers for PC games.' },
+  { id: 'fun', label: 'Fun', line: 'Small websites made to play with, create on and learn from.' },
 ];
 export const GROUPS = {
   ai: { official: 'Chatbots', multimodel: 'Many models in one place', search: 'AI search and research', tts: 'Text to speech', videogen: 'Video generators', imagegen: 'Image generators', audiogen: 'Music and audio generators', voicechanger: 'Voice changers', voiceremoval: 'Vocal removers', prompts: 'Prompts' },
@@ -27,7 +27,7 @@ export const GROUPS = {
   fun: { toys: 'Toys', creative: 'Make something', learn: 'Learn something' },
 };
 
-// What the front page, "Fetch me a site" and site of the day may pick from. Everything else is still listed and searchable.
+// What the front page and Random site may pick from. Everything else is still listed and searchable.
 const PICKS = {
   ai: ['official', 'multimodel', 'search', 'tts', 'videogen', 'imagegen', 'audiogen', 'voicechanger', 'voiceremoval', 'prompts'],
   parcode: Object.keys(GROUPS.parcode), webgaming: Object.keys(GROUPS.webgaming), fun: Object.keys(GROUPS.fun),
@@ -50,7 +50,7 @@ export async function load() {
   const [sites, kits, setup] = await Promise.all([json('sites.json'), json('data/kits.json'), json('data/setup.json')]);
   db.sites = sites.map((s, i) => ({
     ...s, i, key: keyOf(s.link), host: host(s.link), tags: (s.keywords || []).map(k => String(k).toLowerCase()),
-    low: fold(s.name), hay: fold([s.name, s.sub, host(s.link), catOf[s.cat]?.label, GROUPS[s.cat]?.[s.group], ...(s.keywords || [])].join(' ')),
+    low: fold(s.name), hay: fold([s.name, s.sub, host(s.link), s.cat, catOf[s.cat]?.label, GROUPS[s.cat]?.[s.group], ...(s.keywords || [])].join(' ')),
   }));
   for (const s of db.sites) { if (!db.byKey.has(s.key)) db.byKey.set(s.key, s); if (!db.byName.has(s.name)) db.byName.set(s.name, s); }
   const seen = new Set();
@@ -67,14 +67,17 @@ export function folded(terms) {
   return [...by.values()];
 }
 export async function glossary() {
-  if (!db.terms) db.terms = (await json('data/glossary.json')).map(([term, def, cat], i) => ({ term, def, cat, i, low: fold(term) })).sort((a, b) => a.low.localeCompare(b.low));
+  if (!db.terms) db.terms = (await json('data/glossary.json')).map(([term, def, cat], i) => ({ term, def, cat, i, low: fold(term), at: fold(term).replace(/^[^a-z0-9]+/, '') })).sort((a, b) => a.at.localeCompare(b.at));
   return db.terms;
 }
 
-// The same pick for everyone on the same day, without a server.
-export function ofTheDay(d = new Date()) {
-  let n = Math.imul(d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(), 2654435761) >>> 0; n ^= n >>> 15; n = Math.imul(n, 2246822519) >>> 0; n ^= n >>> 13;
-  return db.picks[(n >>> 0) % db.picks.length];
+// The same picks for everyone on the same day, without a server: the site of the day first, then one from each of the other topics.
+const mix = n => { n = Math.imul(n, 2654435761) >>> 0; n ^= n >>> 15; n = Math.imul(n, 2246822519) >>> 0; return (n ^ n >>> 13) >>> 0; };
+export function today(n = 9, d = new Date()) {
+  const day = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(), lead = db.picks.filter(s => s.sub && s.cat !== 'torrenting'), first = lead[mix(day) % lead.length], out = [first];
+  const topics = CATS.filter(c => c.id !== first.cat && c.id !== 'torrenting').map(c => [mix(day + c.id.length * 7919 + c.id.charCodeAt(0) * 104729), c.id]).sort((a, b) => a[0] - b[0]);
+  for (const [h, id] of topics) { const pool = db.picks.filter(s => s.cat === id); if (pool.length && out.length < n) out.push(pool[h % pool.length]); }
+  return out;
 }
 export function similar(s, n = 4) {
   const tags = new Set(s.tags);

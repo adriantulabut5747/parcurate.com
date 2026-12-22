@@ -26,5 +26,13 @@ const bad = link => { const { cat, ...x } = raw.find(r => r.link === link); retu
 t('front page picks never hold cracked, repack or torrent sites', () => { for (const s of D.db.picks) assert(!bad(s.link), s.name); });
 t('kits and the setup list only use safe entries', () => { for (const k of D.db.kits) for (const x of k.steps) { assert(x.site, k.id); assert(!bad(x.site.link), x.site.name); } });
 t('glossary folds repeats, keeps second meanings', () => { const f = D.folded(D.db.terms); assert(f.length < D.db.terms.length); assert.equal(f.find(v => v[0].low === 'fork').length, 2); assert.equal(f.find(v => v[0].low === 'vpn').length, 1); });
-for (const [n, a] of [['words', ['', '']]]) { const h = await P[n](...a); t('the glossary page draws', () => assert(h.length > 9000 && !/undefined|\[object/.test(h))); }
+const clean = (h, min) => assert(h.length > min && !/undefined|NaN|\[object/.test(h), h.match(/.{60}(undefined|NaN|\[object).{20}/)?.[0]);
+const pages = { home: P.home(), all: P.all(), 'all, searched': P.all('music'), saved: P.saved(), 'unsorted': P.saved(''), shared: P.shared({ name: 'Trip', keys: [D.db.sites[0].key, 'gone.example'] }), recent: P.recent(), kits: P.kits(), about: P.about(), glossary: await P.words('', ''), 'glossary, one topic': await P.words('', 'ai'),
+  ...Object.fromEntries(D.CATS.map(c => ['topic ' + c.id, P.category(c.id)])), ...Object.fromEntries(D.db.kits.map(k => ['kit ' + k.id, P.kits(k.id)])) };
+for (const [name, h] of Object.entries(pages)) t('draws ' + name, () => clean(h, 600));
+t('every topic, and the list of all sites, has its picture', () => { for (const c of [...D.CATS, { id: 'all' }]) assert(fs.existsSync(new URL(`art/topics/${c.id}.webp`, root)), c.id); });
+t('picks of the day: same all day, one topic each, change overnight', () => {
+  const day = n => D.today(9, new Date(2027, 0, n)), a = day(4); assert.equal(a.length, 9); assert.deepEqual(a, day(4)); assert.equal(new Set(a.map(s => s.cat)).size, 9);
+  const firsts = new Set(); for (let n = 1; n < 61; n++) { const v = day(n); firsts.add(v[0].key); for (const s of v) { assert(D.db.picks.includes(s)); assert.notEqual(s.cat, 'torrenting'); } } assert(firsts.size > 45, String(firsts.size));
+});
 console.log(D.db.picks.length + ' sites in the pick pool, ' + D.db.kits.length + ' kits');

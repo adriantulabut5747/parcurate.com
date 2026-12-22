@@ -1,29 +1,31 @@
-"""Frames to sheets: python3 pack.py <frames dir> <plate.png> <points.json> <meshes> <out dir>"""
-import sys, json, numpy as np
-from PIL import Image, ImageFilter
-from depth import grids, REST
-src, plate, pts, meshes, out = sys.argv[1:6]
-inf = json.load(open(f'{src}/info.json')); p = json.load(open(pts)); W, H, n, h = inf['W'], inf['H'], inf['nyaw'], inf['head']
-K = W / 1760; res = dict(W=W, H=H, yaw=dict(mid=inf['yaw']), nyaw=n, pitch=inf['pitch'], jaw=inf['jaw'], eye=8.5 * K, flames=[[round(v * K, 1) for v in f] for f in p['flames']], fire=[1060 * K, 1340 * K, 560 * K], heads={})
+"""Trims the finished pictures and saves them for the site. Run: python3 art/pack.py <raven.png> <folder of object pictures>"""
+import os, sys
+import numpy as np
+from PIL import Image, ImageChops, ImageDraw
 
-def grade(im):
-    """A little bloom, warmer lights, cooler darks, and a fall-off at the edges."""
-    a = np.asarray(im.convert('RGB'), np.float32) / 255; h, w = a.shape[:2]
-    lum = a.max(2, keepdims=True); hot = np.clip(a * np.clip((lum - .55) / .45, 0, 1), 0, 1); hi = Image.fromarray((hot * 255).astype('uint8'))
-    glow = sum(np.asarray(hi.filter(ImageFilter.GaussianBlur(w * r)), np.float32) / 255 * k for r, k in ((.004, .22), (.014, .20), (.045, .22)))
-    a = 1 - (1 - a) * (1 - glow); return a, h, w
-def finish(a, h, w):
-    y, x = np.mgrid[0:h, 0:w]; d = np.hypot((x / w - .682) * 1.25, (y / h - .46) * 1.05); a = a * (1 - .62 * np.clip((d - .34) / .75, 0, 1) ** 1.5)[..., None]
-    a = np.clip(a, 0, 1); a = a + .16 * (a * a * (3 - 2 * a) - a); g = a.mean(2, keepdims=True); a = g + (a - g) * 1.06          # a touch more contrast
-    return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype('uint8'))
+SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site', 'art')
+OBJECTS = 'ai movies anime asiandrama manga gaming webgaming music parcode torrenting fun all'.split()
 
-pl = Image.open(plate); full = pl.convert('RGB').copy(); s = full.width / W; cols = 7; sh = Image.new('RGBA', (cols * h['w'], 6 * h['h']))
-for i in range(42):
-    f = Image.open(f'{src}/mid-{i:02d}.png').convert('RGBA'); assert f.size == (h['w'], h['h']), (i, f.size); sh.paste(f, (i % cols * h['w'], i // cols * h['h']))
-sh.save(f'{out}/raven-mid.webp', quality=88, alpha_quality=92, method=6)
-res['heads']['mid'] = dict(x=h['x'], y=h['y'], w=h['w'], h=h['h'], cols=cols, rest=REST, pivot=h['pivot'], eyes=h['eyes'], **grids(inf, meshes))
-lo, hi = inf['yaw']; f = Image.open(f'{src}/mid-{n + round((REST - lo) / (hi - lo) * (n - 1)):02d}.png').convert('RGBA')               # the still picture: the head at rest
-f = f.resize((round(h['w'] * s), round(h['h'] * s)), Image.LANCZOS); full.paste(f, (round(h['x'] * s), round(h['y'] * s)), f)
-a, y, x = grade(pl); finish(a, y, x).save(f'{out}/raven.webp', quality=84, method=6)
-a, y, x = grade(full); st = finish(a, y, x); st.save(f'{out}/raven-still.webp', quality=84, method=6)
-json.dump(res, open(f'{out}/raven.json', 'w'), separators=(',', ':'))
+def raven(path):
+    im = Image.open(path).convert('RGBA')
+    # The wing runs out of the frame at the lower left; finish it on a curve so no straight edge shows.
+    k = 6; mask = Image.new('L', (160 * k, 120 * k), 255); draw = ImageDraw.Draw(mask)
+    p = [np.array(v) for v in ((171, 254), (120, 338), (124, 480))]
+    curve = [tuple((1 - s) ** 2 * p[0] + 2 * s * (1 - s) * p[1] + s * s * p[2]) for s in np.linspace(0, 1, 40)]
+    draw.polygon([(0, 254)] + curve + [(124, 720), (0, 720)], fill=0); mask = mask.resize((160, 120), Image.LANCZOS)
+    a = im.getchannel('A'); box = (30, 440, 190, 560)
+    a.paste(ImageChops.multiply(a.crop(box), mask), box); im.putalpha(a)
+    im = im.crop((40, 40, 1166, 1040)); im = im.resize((960, round(960 * im.height / im.width)), Image.LANCZOS)
+    im.save(f'{SITE}/raven.webp', quality=84, alpha_quality=90, method=6)
+
+def objects(folder):
+    os.makedirs(f'{SITE}/topics', exist_ok=True)
+    for name in OBJECTS:                                  # every object ends up centred in the same square, filling it the same way
+        im = Image.open(os.path.join(folder, f'{name}.png')).convert('RGBA')
+        ys, xs = np.nonzero(np.array(im.getchannel('A')) > 12)
+        im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+        side = round(max(im.size) * 1.04); out = Image.new('RGBA', (side, side))
+        out.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
+        out.resize((192, 192), Image.LANCZOS).save(f'{SITE}/topics/{name}.webp', quality=86, alpha_quality=90, method=6)
+
+if __name__ == '__main__': raven(sys.argv[1]); objects(sys.argv[2])

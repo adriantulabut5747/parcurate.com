@@ -1,10 +1,10 @@
 // Search over sites, places on the site and the glossary, with a guess when a word is misspelled.
 import { db, CATS, glossary, fold, folded } from './data.js';
 import { icon } from './icons.js';
-import { fav, mark, esc, plural } from './ui.js';
+import { fav, mark, esc, plural, tidy } from './ui.js';
 import { store } from './store.js';
 
-const PLACES = [['Your stash', 'stash', 'chest', 'bookmarks saved folders'], ['Recently opened', 'recent', 'glass', 'history visited'], ['Starter kits', 'kits', 'satchel', 'guides lists'], ['Glossary', 'glossary', 'book', 'words terms meaning'], ['Everything', 'all', 'wall', 'all sites browse']];
+const PLACES = [['Saved', 'saved', 'bookmark', 'bookmarks folders stash'], ['Recently opened', 'recent', 'clock', 'history visited'], ['Starter kits', 'kits', 'list', 'guides lists'], ['Glossary', 'glossary', 'book', 'words terms meaning'], ['All sites', 'all', 'grid', 'everything browse'], ['About Parchive', 'about', 'info', 'privacy help']];
 export function search(text, limit = 7) {
   const words = fold(text).trim().split(/\s+/).filter(Boolean); if (!words.length) return { words, sites: [], places: [], terms: [], total: 0 };
   let hits = rank(words), guess = '';
@@ -12,7 +12,7 @@ export function search(text, limit = 7) {
   const has = t => words.every(w => fold(t).includes(w));
   return {
     words: guess ? guess.split(' ') : words, guess, total: hits.length, sites: hits.slice(0, limit), all: hits,
-    places: [...CATS.filter(c => has(c.label + ' ' + c.id)).map(c => ({ name: c.label, go: c.id, cat: c.id, note: plural(db.sites.filter(s => s.cat === c.id).length, 'site') })), ...PLACES.filter(p => has(p[0] + ' ' + p[3])).map(p => ({ name: p[0], go: p[1], icon: p[2], note: '' }))].slice(0, 3),
+    places: [...CATS.filter(c => has(c.label + ' ' + c.id)).map(c => ({ name: c.label, go: c.id, cat: c.id, note: plural(new Set(db.sites.filter(s => s.cat === c.id).map(s => s.key)).size, 'site') })), ...PLACES.filter(p => has(p[0] + ' ' + p[3])).map(p => ({ name: p[0], go: p[1], icon: p[2], note: '' }))].slice(0, 3),
     terms: folded((db.terms || []).filter(t => words.every(w => t.low.includes(w)))).slice(0, 2).map(v => v[0]),
   };
 }
@@ -41,29 +41,35 @@ function slips(a, b, max) {
 
 // Turns a text field and an empty box under it into a search with arrow keys.
 let uid = 0;
-export function searchBox(input, panel, { go, open, onresult = () => {}, empty = null }) {
-  const id = 'r' + ++uid; let items = [], at = -1, last = null; panel.id = id;
+export function searchBox(input, panel, { go, open, suggest = false }) {
+  const id = 'r' + ++uid; let items = [], at = -1; panel.id = id;
   Object.entries({ role: 'combobox', 'aria-controls': id, 'aria-expanded': 'false', 'aria-autocomplete': 'list', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search' }).forEach(([k, v]) => input.setAttribute(k, v));
   panel.setAttribute('role', 'listbox'); panel.setAttribute('aria-label', 'Search results');
   const opt = (kind, i, body, href) => `<a class="opt ${kind}" role="option" id="${id}-${i}" tabindex="-1" aria-selected="false" ${href.startsWith('#') ? '' : 'target="_blank" rel="noopener noreferrer"'} href="${esc(href)}">${body}</a>`;
   function draw() {
-    const r = last = search(input.value), W = r.words; items = []; at = -1; let o = '';
-    if (!W.length) { const e = empty?.(); panel.innerHTML = ''; if (e?.length) { panel.innerHTML = '<p class="note">Opened lately</p>' + e.map(s => { items.push({ site: s }); return opt('s', items.length - 1, `${fav(s)}<span class="tx"><b>${esc(s.name)}</b></span>`, s.link); }).join(''); } return done(!!e?.length); }
-    if (r.guess) o += `<p class="note">Nothing for \u201c${esc(input.value.trim())}\u201d. Showing <b>${esc(r.guess)}</b>.</p>`;
-    for (const p of r.places) { items.push({ go: p.go }); o += opt('p', items.length - 1, `<span class="fav rel">${p.cat ? `<img src="art/relics/${p.cat}-lit.webp" alt="" width="40" height="40">` : icon(p.icon)}</span><span class="tx"><b>${mark(p.name, W)}</b><small>${p.note}</small></span>${icon('next')}`, '#' + p.go); }
-    for (const s of r.sites) { items.push({ site: s }); o += opt('s', items.length - 1, `${fav(s)}<span class="tx"><b>${mark(s.name, W)}</b><small>${esc(CATS.find(c => c.id === s.cat)?.label || '')}${s.sub ? ', ' + mark(s.sub.replace(/\s•\s/g, ', '), W) : ''}</small></span>${store.has(s.key) ? icon('ribbon', 'on') : ''}`, s.link); }
-    for (const t of r.terms) { items.push({ go: 'glossary', term: t }); o += opt('t', items.length - 1, `<span class="fav rel">${icon('book')}</span><span class="tx"><b>${mark(t.term, W)}</b><small>${esc(t.def)}</small></span>`, '#glossary'); }
-    if (r.total > r.sites.length) { items.push({ go: 'all', q: r.words.join(' ') }); o += opt('m', items.length - 1, `See all ${r.total} matches${icon('next')}`, '#all'); }
-    panel.innerHTML = o || `<p class="none"><b>Nothing here goes by that name.</b> Try a shorter word, or what the site is for.</p>`;
+    const r = search(input.value), W = r.words; items = []; at = -1; let o = '';
+    if (!W.length) {                                       // nothing typed yet: the last sites opened here, or the topics
+      if (!suggest) { panel.innerHTML = ''; return done(false); }
+      const last5 = store.recent.slice(0, 5); o = `<p class="note">${last5.length ? 'Recently opened' : 'Topics'}</p>`;
+      for (const x of last5) { items.push({ site: x }); o += opt('s', items.length - 1, `${fav(x)}<span class="tx"><b>${esc(x.name)}</b></span>`, x.link); }
+      if (!last5.length) for (const c of CATS) { items.push({ go: c.id }); o += opt('p', items.length - 1, `<span class="fav rel"><img src="art/topics/${c.id}.webp" alt="" width="36" height="36"></span><span class="tx"><b>${esc(c.label)}</b></span>`, '#' + c.id); }
+      panel.innerHTML = o; return done(true);
+    }
+    if (r.guess) o += `<p class="note">No results for \u201c${esc(input.value.trim())}\u201d. Showing results for <b>${esc(r.guess)}</b>.</p>`;
+    for (const p of r.places) { items.push({ go: p.go }); o += opt('p', items.length - 1, `<span class="fav rel">${p.cat ? `<img src="art/topics/${p.cat}.webp" alt="" width="36" height="36">` : icon(p.icon)}</span><span class="tx"><b>${mark(p.name, W)}</b><small>${p.note || 'Page'}</small></span>`, '#' + p.go); }
+    for (const s of r.sites) { items.push({ site: s }); o += opt('s', items.length - 1, `${fav(s)}<span class="tx"><b>${mark(s.name, W)}</b><small>${esc(CATS.find(c => c.id === s.cat)?.label || '')}${s.sub ? ': ' + mark(tidy(s.sub), W) : ''}</small></span>${store.has(s.key) ? icon('bookmark', 'on') : ''}`, s.link); }
+    for (const t of r.terms) { items.push({ go: 'glossary', term: t }); o += opt('t', items.length - 1, `<span class="fav rel">${icon('book')}</span><span class="tx"><b>${mark(t.term, W)}</b><small>Glossary: ${esc(t.def)}</small></span>`, '#glossary'); }
+    if (r.total > r.sites.length) { items.push({ go: 'all', q: r.words.join(' ') }); o += opt('m', items.length - 1, `See all ${r.total} results`, '#all'); }
+    panel.innerHTML = o || `<p class="none"><b>No results.</b> Try a shorter word, or search by what the site does.</p>`;
     done(true);
   }
-  function done(show) { panel.hidden = !show; input.setAttribute('aria-expanded', String(show && items.length > 0)); input.removeAttribute('aria-activedescendant'); onresult(last, input.value.trim()); }
+  function done(show) { panel.hidden = !show; input.setAttribute('aria-expanded', String(show && items.length > 0)); input.removeAttribute('aria-activedescendant'); }
   const move = d => { if (!items.length) return; at = (at + d + items.length + (at < 0 && d < 0 ? 1 : 0)) % items.length; panel.querySelectorAll('.opt').forEach((e, i) => { const on = i === at; e.setAttribute('aria-selected', on); if (on) { input.setAttribute('aria-activedescendant', e.id); e.scrollIntoView({ block: 'nearest' }); } }); };
   const choose = (i, ev) => { const it = items[i]; if (!it) return; if (it.site) { open(it.site); return; } ev?.preventDefault(); go(it.go, it); };
   input.addEventListener('input', draw); input.addEventListener('focus', () => { glossary(); draw(); });
   input.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); }
-    else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const i = at < 0 ? items.findIndex(x => x.site || x.go) : at; if (i >= 0) panel.querySelectorAll('.opt')[i].click(); }
+    else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (at < 0 && !input.value.trim()) return; const i = at < 0 ? 0 : at; if (i >= 0) panel.querySelectorAll('.opt')[i].click(); }
     else if (e.key === 'Escape' && input.value) { e.preventDefault(); e.stopPropagation(); input.value = ''; draw(); }
   });
   panel.addEventListener('mousedown', e => e.preventDefault());
