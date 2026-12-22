@@ -17,7 +17,8 @@ export class Guard {
     return this.sets[who] = (async () => {
       const m = await (await fetch(`${this.base}${who}.json`)).json();
       const heads = await Promise.all(Object.entries(m.heads).map(async ([k, h]) => {
-        const img = new Image(); img.src = `${this.base}${who}-${k}.webp`; await img.decode();
+        const got = await fetch(`${this.base}${who}-${k}.webp`); if (!got.ok) throw new Error(got.status);
+        const img = new Image(), url = URL.createObjectURL(await got.blob()); img.src = url; await img.decode(); URL.revokeObjectURL(url);      // read as a file, so WebGL may use it anywhere the page is framed
         return { k, ...h, img, yaw: m.yaw[k], cols: h.cols, s: { y: h.rest, p: 0, r: 0, vy: 0, vp: 0, vr: 0, jaw: 0, vj: 0 }, to: { y: h.rest, p: 0, r: 0, jaw: 0 }, lag: k === 'mid' ? 1 : .72 };
       }));
       return { ...m, heads, who };
@@ -27,8 +28,8 @@ export class Guard {
   async show(who) {
     const turn = this.turn = (this.turn || 0) + 1, set = await this.load(who);
     if (turn !== this.turn) return false;
-    this.bend ||= Bend.make();
-    for (const h of set.heads) if (this.bend && !h.gl) this.bend.add(h);
+    this.bend ??= Bend.make() || false;
+    if (this.bend) { if (this.set !== set) this.set?.heads.forEach(h => { if (h.gl) this.bend.drop(h); }); set.heads.forEach(h => { if (!h.gl) this.bend.add(h); }); }
     this.set = set; this.who = who; this.mood = 'idle'; this.want = null;
     const b = this.box = [0, 0, set.W, set.H];
     this.cv.width = b[2]; this.cv.height = b[3]; this.t = performance.now(); this.wake(); return true;
@@ -106,7 +107,7 @@ export class Guard {
       const px = h.pivot[0], py = h.pivot[1]; g.save(); g.translate(px, py); g.rotate(s.r * Math.PI / 180); g.translate(-px, -py);
       let use = list.map(([f, w]) => [f, s.jaw > .02 ? w : w ** 5]).filter(q => q[1] > .0004); const sum = use.reduce((a, q) => a + q[1], 0); use = use.map(([f, w]) => [f, w / sum]);
       const pose = f => f >= base ? [h.rest, 0] : [h.yaw[0] + (h.yaw[1] - h.yaw[0]) * (f % n) / (n - 1), S.pitch[Math.floor(f / n)]];
-      if (h.gl) g.drawImage(this.bend.draw(S, h, use, pose, h.yaw[0] + (h.yaw[1] - h.yaw[0]) * fx / (n - 1), s.p, base), 0, 0, h.w, h.h, h.x, h.y, h.w, h.h);
+      if (h.gl && this.bend.ok) g.drawImage(this.bend.draw(S, h, use, pose, h.yaw[0] + (h.yaw[1] - h.yaw[0]) * fx / (n - 1), s.p, base), 0, 0, h.w, h.h, h.x, h.y, h.w, h.h);
       else { const f = use.sort((a, b) => b[1] - a[1])[0][0]; g.drawImage(h.img, f % h.cols * h.w, Math.floor(f / h.cols) * h.h, h.w, h.h, h.x, h.y, h.w, h.h); }
       for (const [x, y, face] of eyes) lights.push([h, h.x + x, h.y + y, face, g.getTransform()]);
       g.restore();
@@ -144,6 +145,7 @@ export class Bend {
   static make() { try { return new Bend(); } catch { return null; } }
   constructor() {
     const cv = this.cv = document.createElement('canvas'), gl = this.gl = cv.getContext('webgl', { alpha: true, depth: true, antialias: false }); if (!gl) throw new Error('no WebGL');
+    this.ok = true; cv.addEventListener('webglcontextlost', () => { this.ok = false; });      // without WebGL he turns frame by frame
     const p = this.p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); }
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) + gl.getAttachedShaders(p).map(o => gl.getShaderInfoLog(o))); gl.useProgram(p);
     this.u = Object.fromEntries(['box', 'cell', 'full', 'at', 'm', 'reach', 'w'].map(k => [k, gl.getUniformLocation(p, k)])); this.a = [gl.getAttribLocation(p, 'g'), gl.getAttribLocation(p, 'd')]; this.a.forEach(a => gl.enableVertexAttribArray(a));
@@ -157,10 +159,11 @@ export class Bend {
   }
   add(h) {
     const gl = this.gl; if (!h.deep || Math.max(h.img.naturalWidth, h.img.naturalHeight) > gl.getParameter(gl.MAX_TEXTURE_SIZE)) return;
-    const tx = gl.createTexture(), db = gl.createBuffer(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, h.img);
+    const tx = gl.createTexture(), db = gl.createBuffer(); gl.bindTexture(gl.TEXTURE_2D, tx); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, h.img); } catch { gl.deleteTexture(tx); return; }
     for (const [k, v] of [['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v]);
-    gl.bindBuffer(gl.ARRAY_BUFFER, db); gl.bufferData(gl.ARRAY_BUFFER, Uint8Array.from(atob(h.deep), c => c.charCodeAt(0)), gl.STATIC_DRAW); h.gl = { tx, db, W: h.img.naturalWidth, H: h.img.naturalHeight }; h.deep = null;
+    gl.bindBuffer(gl.ARRAY_BUFFER, db); gl.bufferData(gl.ARRAY_BUFFER, Uint8Array.from(atob(h.deep), c => c.charCodeAt(0)), gl.STATIC_DRAW); h.gl = { tx, db, W: h.img.naturalWidth, H: h.img.naturalHeight };
   }
+  drop(h) { this.gl.deleteTexture(h.gl.tx); this.gl.deleteBuffer(h.gl.db); h.gl = null; }      // only the one on show stays on the graphics card
   draw(S, h, use, pose, yaw, pitch, rest) {
     const gl = this.gl, u = this.u, G = this.grid(h.grid), cv = this.cv; if (cv.width !== h.w || cv.height !== h.h) { cv.width = h.w; cv.height = h.h; gl.viewport(0, 0, h.w, h.h); }
     gl.clear(gl.COLOR_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, h.gl.tx); gl.uniform4f(u.box, h.x, h.y, h.w, h.h); gl.uniform2f(u.full, S.W, S.H); gl.uniform3f(u.at, ...h.at); gl.uniform1f(u.reach, h.reach);

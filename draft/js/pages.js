@@ -63,7 +63,7 @@ export function all(text = '') {
 }
 export function allList(text = '') {
   if (text.trim()) { const r = search(text, 200); return r.total ? `<section class="group"><h2>${plural(r.total, 'match', 'matches')}<span></span></h2>${r.guess ? `<p class="fine">Nothing for \u201c${esc(text)}\u201d, so this is ${esc(r.guess)}.</p>` : ''}<ul class="sites">${(store.sort === 'shelf' ? r.sites : sorted(r.sites)).map(s => row(s, { words: r.words, where: true })).join('')}</ul></section>` : `<div class="nil"><h2>${esc(VOICE[WHO.gate].none)}</h2><p>Try a shorter word, or what the site is for.</p></div>`; }
-  return CATS.map(c => { const v = sorted(once(db.sites.filter(s => s.cat === c.id))); return `<section class="group"><h2><a href="#${c.id}">${esc(c.label)}</a><span>${v.length}</span></h2><ul class="sites">${v.slice(0, 9).map(s => row(s)).join('')}</ul>${v.length > 9 ? `<p><a class="go" href="#${c.id}">All ${v.length} in ${esc(c.label)} ${icon('next')}</a></p>` : ''}</section>`; }).join('');
+  return CATS.map(c => { const v = sorted(once(db.sites.filter(s => s.cat === c.id))); return `<section class="group"><h2><a href="#${c.id}">${esc(c.label)}</a><span>${count(c.id)}</span></h2><ul class="sites">${v.slice(0, 9).map(s => row(s)).join('')}</ul>${v.length > 9 ? `<p><a class="go" href="#${c.id}">All ${count(c.id)} in ${esc(c.label)} ${icon('next')}</a></p>` : ''}</section>`; }).join('');
 }
 
 /* ---------- stash ---------- */

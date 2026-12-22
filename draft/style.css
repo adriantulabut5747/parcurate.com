@@ -10,7 +10,7 @@
   --title:"Grenze Gotisch",serif;--ease:cubic-bezier(.2,.8,.2,1);--r:4px;--pad:18px;--bar:64px;--dock:0px;
 }
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%;scroll-padding:calc(var(--bar) + 14px) 0 calc(var(--dock) + 20px)}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:#ff6b3a26;scroll-padding:calc(var(--bar) + 14px) 0 calc(var(--dock) + 20px)}
 body{margin:0;background:var(--ground) url(art/stone.webp) center top/512px;color:var(--bone);font:400 16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:var(--dock)}
 h1,h2,h3{font-family:var(--title);font-weight:700;line-height:1.02;margin:0;text-wrap:balance}
 p{margin:0;text-wrap:pretty}ul,ol,dl,dd{margin:0;padding:0;list-style:none}a{color:inherit}
@@ -58,6 +58,7 @@ select{height:46px;padding:0 36px 0 14px;border:1px solid var(--edge);border-rad
 .seek{display:flex;align-items:center;gap:10px;margin-left:auto;min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:var(--r);background:#17130f;color:var(--dust)}
 kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border:1px solid var(--edge);border-bottom-width:2px;border-radius:3px;font:600 13px/1 "Hanken Grotesk",sans-serif}
 .seek span,.seek kbd{display:none}
+.n,.c,.chip b,.group h2 span,.niche small,.when{font-variant-numeric:tabular-nums}
 .n{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;line-height:20px;text-align:center;font-weight:700}
 .dock{position:fixed;z-index:19;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);height:calc(68px + env(safe-area-inset-bottom));padding:0 6px env(safe-area-inset-bottom);background:#0f0d0bf5;border-top:1px solid #3a312a;box-shadow:0 -10px 26px #000a;backdrop-filter:blur(10px)}
 .dock a,.dock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border:0;background:none;color:var(--dust);font-size:12.5px;font-weight:500;text-decoration:none}
