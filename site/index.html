@@ -2,41 +2,68 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <title>Parchive</title>
-<meta name="description" content="Parchive is a hand-picked index of links: games, movies, anime, manga, AI tools, music and code. It hosts nothing; every entry points somewhere else.">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#000000">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Crect x='19' y='9' width='6' height='15' fill='%23ff3b30'/%3E%3Cpath d='M7 9h7a4 4 0 0 1 0 8h-4v7H7z' fill='%23e8e8e8'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://www.google.com">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A hand-sorted vault of links: AI tools, movies, anime, manga, games, music, code and more. Search it, save what you like, or have a site fetched for you.">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0c0a09">
+<link rel="icon" href="art/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="art/icon-180.png"><link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="preload" href="art/cerberus-still.webp" as="image" fetchpriority="high"><link rel="preload" href="sites.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="js/icons.js"><link rel="modulepreload" href="js/data.js"><link rel="modulepreload" href="js/store.js"><link rel="modulepreload" href="js/ui.js"><link rel="modulepreload" href="js/search.js"><link rel="modulepreload" href="js/pages.js"><link rel="modulepreload" href="js/stage.js"><link rel="modulepreload" href="js/guard.js"><link rel="modulepreload" href="js/mascots.js">
 </head>
-<body>
-<header class="wrap">
-  <div class="brand">
-    <h1>PARCHIVE<span class="cur" aria-hidden="true"></span></h1>
-    <p>Hand-picked links. We host nothing. Use at your own risk.</p>
-  </div>
-  <div class="search" id="box">
-    <span class="prompt" aria-hidden="true">&gt;</span>
-    <input id="q" type="search" placeholder="search sites" aria-label="Search sites" autocomplete="off" spellcheck="false" enterkeyhint="search">
-    <kbd aria-hidden="true">/</kbd>
-    <button id="clear" type="button" aria-label="Clear search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  </div>
+<body data-page="home">
+<a class="skip" href="#view">Skip to the links</a>
+
+<header class="bar">
+  <a class="logo" href="#home" aria-label="Parchive, front page" translate="no"><img src="art/mark.svg" alt="" width="36" height="36">Parchive</a>
+  <nav aria-label="Main">
+    <a href="#all">Browse</a><a href="#kits">Starter kits</a><a href="#glossary">Glossary</a><a href="#stash">Stash <b class="n" data-n></b></a>
+  </nav>
+  <button class="seek" type="button" data-act="find" data-icon="search"><span>Search</span><kbd>/</kbd></button>
 </header>
-<nav aria-label="Categories"><div class="wrap tabs" id="tabs" role="tablist"></div></nav>
-<main class="wrap" id="main">
-  <div class="status"><h2 id="title">~/all</h2><p id="count" role="status"></p></div>
-  <div id="list" role="tabpanel"><p class="empty">loading index…</p></div>
-  <noscript><p class="empty"><b>JavaScript is off</b>Parchive needs it to show the list.</p></noscript>
-</main>
-<footer class="wrap">
-  <p>Parchive only links out. Nothing is hosted, uploaded or mirrored here.</p>
+
+<section class="gate" id="gate" aria-label="Welcome">
+  <div class="clip"><div class="scene" id="gateScene"></div></div>
+  <div class="front">
+    <h1>Good&nbsp;links, kept under guard</h1>
+    <p>Hand-sorted sites for AI, shows, games, music and code. Ask at the gate, or take a walk along the wall.</p>
+    <div class="ask">
+      <div class="field"><span data-icon="search"></span><input id="q" type="search" placeholder="What are you after?" aria-label="Search every site"></div>
+      <div class="results" id="qr" hidden></div>
+    </div>
+    <div class="acts"><button class="btn hot" type="button" data-act="fetch" data-icon="feather">Fetch me a site</button><a class="btn" href="#stash" data-icon="chest">Open my stash</a></div>
+  </div>
+</section>
+
+<main id="view" tabindex="-1"><p class="wait">Lighting the candles…</p><noscript>Parchive needs JavaScript to show its links. The full list is in <a href="sites.json">sites.json</a>.</noscript></main>
+
+<footer class="foot">
+  <img src="art/mark.svg" alt="" width="44" height="44" loading="lazy">
+  <p><b>Parchive</b> is part of Parchrome. It links to other people’s sites and runs none of them, so look before you leap. Your stash stays in this browser.</p>
+  <nav aria-label="More"><a href="#recent">Recently opened</a><a href="#kits">Starter kits</a><a href="#glossary">Glossary</a><button type="button" data-act="keys">Keyboard shortcuts</button></nav>
 </footer>
-<script src="app.js"></script>
+
+<nav class="dock" aria-label="Quick">
+  <a href="#home" data-icon="gate">Gate</a><a href="#all" data-icon="wall">Browse</a>
+  <button type="button" data-act="fetch" class="mid" data-icon="feather">Fetch</button>
+  <a href="#stash" data-icon="chest">Stash<b class="n" data-n></b></a><button type="button" data-act="find" data-icon="search">Search</button>
+</nav>
+
+<dialog id="find" class="find" aria-label="Search">
+  <div class="field"><span data-icon="search"></span><input id="fq" type="search" placeholder="A site, a category, a word" aria-label="Search every site"><button class="ib" type="button" data-act="shut" aria-label="Close" data-icon="close"></button></div>
+  <div class="results" id="fr" hidden></div>
+</dialog>
+<dialog id="sheet" class="sheet" aria-labelledby="shn"></dialog>
+<dialog id="fetch" class="fetch" aria-labelledby="fth">
+  <div class="scene" id="fetchScene"></div>
+  <div class="drop"><h2 id="fth"></h2><div id="caught" aria-live="polite"></div>
+    <div class="acts"><button class="btn hot" type="button" data-act="again" data-icon="feather">Another</button><label class="pick">From <select id="from"></select></label></div></div>
+  <button class="ib shut" type="button" data-act="shut" aria-label="Close" data-icon="close"></button>
+</dialog>
+<dialog id="ask" class="sheet askbox" aria-labelledby="askt"></dialog>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="app.js"></script>
 </body>
 </html>
