@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Frame</title><style>body{margin:0;background:#333;color:#fff;font:13px sans-serif}#f{display:flex;gap:16px;justify-content:center}iframe{border:0;background:#000;flex:none}#log{padding:4px 8px;white-space:pre-wrap}</style></head><body><div id="f"></div><div id="log"></div><script>
+// Test harness: #390x844|page|step;step~390x844|page|...   steps: s<y> scroll, c<sel> click, t<sel>=<text>, k<key>, w<ms>, x clear storage, e<js expression> print
+const wait = ms => new Promise(r => setTimeout(r, ms)), log = m => document.getElementById('log').append(m + '\n');
+decodeURIComponent(location.hash.slice(1)).split('~').forEach(async (one, n) => {
+  const [size, page, steps = ''] = one.split('|'), [w, h] = size.split('x');
+  const f = document.createElement('iframe'); f.width = w; f.height = h; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+  document.getElementById('f').append(f);
+  if (steps.startsWith('x')) localStorage.clear();
+  f.src = page;
+  await wait(60); f.contentWindow.addEventListener('error', e => log(n + ' error: ' + (e.message || e.target?.src || e.target?.href)), true);
+  await new Promise(r => f.onload = r);
+  const W = f.contentWindow, D = f.contentDocument;
+  W.addEventListener('error', e => e.message && log(n + ' error: ' + e.message)); W.addEventListener('unhandledrejection', e => log(n + ' rejection: ' + e.reason));
+  await wait(900);
+  for (const s of steps.split(';')) {
+    const a = s.slice(1), q = x => D.querySelector(x) || log(n + ' missing: ' + x);
+    if (s[0] === 's') W.scrollTo(0, +a);
+    if (s[0] === 'v') q(a)?.scrollIntoView({ block: 'start' });
+    if (s[0] === 'c') q(a)?.click();
+    if (s[0] === 'f') q(a)?.focus();
+    if (s[0] === 'w') await wait(+a);
+    if (s[0] === 'k') (D.activeElement || D.body).dispatchEvent(new W.KeyboardEvent('keydown', { key: a, bubbles: true, cancelable: true }));
+    if (s[0] === 't') { const [x, v] = a.split('='), i = q(x); if (i) { i.focus(); i.value = v; i.dispatchEvent(new W.Event('input', { bubbles: true })); } }
+    if (s[0] === 'e') { try { log(n + ' ' + JSON.stringify(W.eval(a))); } catch (e) { log(n + ' eval: ' + e.message); } }
+    await wait(250);
+  }
+  log(n + ' done, width ' + D.documentElement.scrollWidth + '/' + W.innerWidth);
+});
+</script></body></html>
