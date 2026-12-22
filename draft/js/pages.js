@@ -1,5 +1,5 @@
 // Each page of the site as a function that returns its HTML. app.js decides which one to show and handles every press.
-import { db, CATS, catOf, GROUPS, groupName, glossary, ofTheDay, fold } from './data.js';
+import { db, CATS, catOf, GROUPS, groupName, glossary, folded, ofTheDay, fold } from './data.js';
 import { icon } from './icons.js';
 import { esc, row, fav, saveBtn, plural, ago, mark } from './ui.js';
 import { store } from './store.js';
@@ -104,12 +104,12 @@ export function kits(id) {
 /* ---------- glossary ---------- */
 export async function words(text = '', cat = '') {
   await glossary(); const used = CATS.filter(c => db.terms.some(t => t.cat === c.id));
-  return `<div class="title"><h1>Glossary</h1><p>${db.terms.length} words you will run into down here, in plain language.</p></div>
+  return `<div class="title"><h1>Glossary</h1><p>${folded(db.terms).length} words you will run into down here, in plain language.</p></div>
   <div class="tools"><div class="field sm"><span data-i>${icon('search')}</span><input type="search" id="gfilter" placeholder="Look up a word" aria-label="Look up a word" autocomplete="off" value="${esc(text)}"></div><label class="pick">Topic <select id="gcat"><option value="">All</option>${used.map(c => `<option value="${c.id}"${c.id === cat ? ' selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label></div><div id="list">${wordList(text, cat)}</div>`;
 }
 export function wordList(text = '', cat = '') {
   const w = fold(text).trim(), hit = db.terms.filter(t => (!cat || t.cat === cat) && (!w || t.low.includes(w) || w.length > 2 && fold(t.def).includes(w))).sort((a, b) => w ? (b.low.startsWith(w) - a.low.startsWith(w)) : 0), by = new Map();
-  for (const t of hit) { const l = w ? '' : /[a-z]/.test(t.low[0]) ? t.low[0].toUpperCase() : '#'; if (!by.has(l)) by.set(l, []); by.get(l).push(t); }
+  for (const v of folded(hit)) { const c = v[0].low[0], l = w ? '' : /[a-z]/.test(c) ? c.toUpperCase() : '#'; if (!by.has(l)) by.set(l, []); by.get(l).push(v); }
   if (!hit.length) return `<div class="nil"><h2>That word isn\u2019t in here</h2><p>Try a shorter piece of it.</p></div>`;
-  return `${w ? '' : `<nav class="rail" aria-label="Letters">${[...by.keys()].map(l => `<button type="button" data-act="letter" data-l="${l}">${l}</button>`).join('')}</nav>`}<div class="terms">${[...by].map(([l, v]) => `<section${l ? ` id="g-${l === '#' ? '0' : l}"` : ''}>${l ? `<h2>${l}</h2>` : ''}<dl>${v.map(t => `<div data-t="${t.i}"><dt>${mark(t.term, w ? [w] : null)}</dt><dd>${esc(t.def)}</dd></div>`).join('')}</dl></section>`).join('')}</div>`;
+  return `${w ? '' : `<nav class="rail" aria-label="Letters">${[...by.keys()].map(l => `<button type="button" data-act="letter" data-l="${l}">${l}</button>`).join('')}</nav>`}<div class="terms">${[...by].map(([l, v]) => `<section${l ? ` id="g-${l === '#' ? '0' : l}"` : ''}>${l ? `<h2>${l}</h2>` : ''}<dl>${v.map(m => `<div data-t="${m[0].i}"><dt>${mark(m[0].term, w ? [w] : null)}</dt>${m.map(t => `<dd>${m.length > 1 ? `<i>${esc(catOf(t.cat).label)}</i> ` : ''}${esc(t.def)}</dd>`).join('')}</div>`).join('')}</dl></section>`).join('')}</div>`;
 }

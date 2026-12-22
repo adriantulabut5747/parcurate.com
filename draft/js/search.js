@@ -1,5 +1,5 @@
 // Search over sites, places on the site and the glossary, with a guess when a word is misspelled.
-import { db, CATS, glossary, fold } from './data.js';
+import { db, CATS, glossary, fold, folded } from './data.js';
 import { icon } from './icons.js';
 import { fav, mark, esc, plural } from './ui.js';
 import { store } from './store.js';
@@ -13,7 +13,7 @@ export function search(text, limit = 7) {
   return {
     words: guess ? guess.split(' ') : words, guess, total: hits.length, sites: hits.slice(0, limit), all: hits,
     places: [...CATS.filter(c => has(c.label + ' ' + c.id)).map(c => ({ name: c.label, go: c.id, cat: c.id, note: plural(db.sites.filter(s => s.cat === c.id).length, 'site') })), ...PLACES.filter(p => has(p[0] + ' ' + p[3])).map(p => ({ name: p[0], go: p[1], icon: p[2], note: '' }))].slice(0, 3),
-    terms: (db.terms || []).filter(t => words.every(w => t.low.includes(w))).slice(0, 2),
+    terms: folded((db.terms || []).filter(t => words.every(w => t.low.includes(w)))).slice(0, 2).map(v => v[0]),
   };
 }
 function rank(words) {

@@ -179,7 +179,7 @@ main>.chips{margin-inline:0}
 .rail{position:sticky;top:var(--bar);z-index:4;display:flex;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--pad)*-1);padding:4px calc(var(--pad) - 8px);background:#0c0a09f2}
 .rail button{flex:none;width:40px;height:44px;border:0;background:none;font:700 22px/1 var(--title);color:var(--dust)}@media(hover:hover){.rail button:hover{color:var(--ember)}}
 .terms section{padding-top:26px}.terms h2{font-size:78px;line-height:.8;color:var(--red);margin-bottom:12px}
-.terms dl{columns:3 340px;column-gap:44px}.terms dl>div{break-inside:avoid;padding:13px 0;border-top:1px solid #241e19}.terms dt{font-weight:700}.terms dd{color:#c5b9aa}.terms .lit{animation:lit 3s var(--ease)}@keyframes lit{0%,40%{background:#61201d;box-shadow:0 0 0 12px #61201d}}
+.terms dl{columns:3 340px;column-gap:44px}.terms dl>div{break-inside:avoid;padding:13px 0;border-top:1px solid #241e19}.terms dt{font-weight:700}.terms dd{color:#c5b9aa}.terms dd+dd{margin-top:6px}.terms dd i{font-style:normal;color:var(--bone);font-weight:600}.terms dd i::after{content:':'}.terms .lit{animation:lit 3s var(--ease)}@keyframes lit{0%,40%{background:#61201d;box-shadow:0 0 0 12px #61201d}}
 
 /* ---------- dialogs ---------- */
 dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none;overscroll-behavior:contain}

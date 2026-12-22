@@ -58,6 +58,14 @@ export async function load() {
   db.kits = kits.map(k => ({ ...k, steps: k.steps.map(([n, why]) => ({ site: db.byName.get(n), why })).filter(x => x.site) }));
   db.setup = setup.map(s => ({ ...s, key: keyOf(s.link), host: host(s.link), sub: s.tag, cat: '', group: '', tags: [] }));
 }
+/* The same word is explained once per topic in the file. Looking at every topic at once, near-copies fold into one and only real second meanings stay. */
+const wordsOf = t => new Set(fold(t.def).split(/[^a-z0-9]+/).filter(w => w.length > 3));
+const alike = (a, b) => { const A = wordsOf(a), B = wordsOf(b); let n = 0; for (const w of A) n += B.has(w); return n / Math.min(A.size, B.size) >= .3; };
+export function folded(terms) {
+  const by = new Map();
+  for (const t of terms) { const k = t.low.replace(/[^a-z0-9]/g, ''), v = by.get(k); if (!v) by.set(k, [t]); else if (!v.some(o => alike(o, t))) v.push(t); }
+  return [...by.values()];
+}
 export async function glossary() {
   if (!db.terms) db.terms = (await json('data/glossary.json')).map(([term, def, cat], i) => ({ term, def, cat, i, low: fold(term) })).sort((a, b) => a.low.localeCompare(b.low));
   return db.terms;
