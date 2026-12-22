@@ -67,7 +67,7 @@ export function folded(terms) {
   return [...by.values()];
 }
 export async function glossary() {
-  if (!db.terms) db.terms = (await json('data/glossary.json')).map(([term, def, cat], i) => ({ term, def, cat, i, low: fold(term) })).sort((a, b) => a.low.localeCompare(b.low));
+  if (!db.terms) db.terms = (await json('data/glossary.json')).map(([term, def, cat], i) => ({ term, def, cat, i, low: fold(term), at: fold(term).replace(/^[^a-z0-9]+/, '') })).sort((a, b) => a.at.localeCompare(b.at));
   return db.terms;
 }
 

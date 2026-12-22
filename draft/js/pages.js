@@ -115,7 +115,7 @@ export async function words(text = '', cat = '') {
 }
 export function wordList(text = '', cat = '') {
   const w = fold(text).trim(), hit = db.terms.filter(t => (!cat || t.cat === cat) && (!w || t.low.includes(w) || w.length > 2 && fold(t.def).includes(w))).sort((a, b) => w ? (b.low.startsWith(w) - a.low.startsWith(w)) : 0), by = new Map();
-  for (const v of folded(hit)) { const c = v[0].low[0], l = w ? '' : /[a-z]/.test(c) ? c.toUpperCase() : '#'; if (!by.has(l)) by.set(l, []); by.get(l).push(v); }
+  for (const v of folded(hit)) { const c = v[0].at[0], l = w ? '' : /[a-z]/.test(c) ? c.toUpperCase() : '#'; if (!by.has(l)) by.set(l, []); by.get(l).push(v); }
   if (!hit.length) return empty('No words match', 'Try a shorter part of the word.');
   const one = m => `<div data-t="${m[0].i}"><dt>${mark(m[0].term, w ? [w] : null)}</dt>${m.map(t => `<dd>${m.length > 1 ? `<span>${esc(catOf[t.cat].label)}:</span> ` : ''}${esc(t.def)}</dd>`).join('')}</div>`;
   return `${w ? '' : `<nav class="letters" aria-label="Letters">${[...by.keys()].map(l => `<button type="button" data-act="letter" data-l="${l}">${l}</button>`).join('')}</nav>`}<div class="terms">${[...by].map(([l, v]) => `<section${l ? ` id="g-${l === '#' ? '0' : l}"` : ''}>${l ? `<h2>${l}</h2>` : ''}<dl>${v.map(one).join('')}</dl></section>`).join('')}</div>`;
