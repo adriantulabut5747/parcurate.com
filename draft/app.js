@@ -62,6 +62,8 @@ function redraw() {                                       // same page, new cont
 const q = $('#q'), fq = $('#fq'), opened = s => store.visit(s);
 const heroBox = searchBox(q, $('#qr'), { go: (h, it) => { heroBox.clear(); q.blur(); nav(h, { q: it.q, term: it.term }); }, open: opened });
 const findBox = searchBox(fq, $('#fr'), { go: (h, it) => { findBox.clear(); nav(h, { q: it.q, term: it.term }); }, open: opened, suggest: true });
+// One search box at a time: the one in the header waits until the big one has scrolled away.
+new IntersectionObserver(([e]) => document.body.classList.toggle('up', e.isIntersecting), { rootMargin: '-64px 0px 0px' }).observe(q);
 q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q) heroBox.hide(); }, 120));
 function openFind() { dlg.find.showModal(); findBox.draw(); fq.focus(); fq.select(); }
 

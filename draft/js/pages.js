@@ -30,7 +30,7 @@ const empty = (title, text, acts = '') => `<div class="nil"><h2>${title}</h2><p>
 export function home() {
   const [day, ...rest] = today(), recent = store.recent.slice(0, 6);
   return `<section class="block"><div class="bh"><h2>Topics</h2></div>
-    <ul class="cells">${CATS.map(c => `<li><a href="#${c.id}">${thumb(c.id)}<span><b>${esc(c.label)}</b><small>${plural(of(c.id).length, 'site')}</small></span></a></li>`).join('')}<li><a href="#all">${thumb('all')}<span><b>All sites</b><small>${total()} sites</small></span></a></li></ul></section>
+    <ul class="cells">${CATS.map(c => `<li><a href="#${c.id}">${thumb(c.id)}<span><b>${esc(c.label)}</b><small>${plural(of(c.id).length, 'site')}</small></span></a></li>`).join('')}<li><a href="#all">${thumb('all')}<span><b>All sites</b><small>${total()} in total</small></span></a></li></ul></section>
   ${recent.length ? `<section class="block"><div class="bh"><h2>Recently opened</h2><a href="#recent">See all</a></div><ul class="sites">${recent.map(s => row(s)).join('')}</ul></section>` : ''}
   <section class="block"><div class="bh"><h2>Picked for today</h2><p>New picks every day.</p></div>
     <div class="today"><article class="feature" data-key="${esc(day.key)}">${fav(day, 'big')}<h3>${esc(day.name)}</h3><p>${esc(tidy(day.sub))}</p><p class="in"><a href="#${day.cat}">${esc(catOf[day.cat].label)}</a>, ${esc(groupName(day))}</p>
