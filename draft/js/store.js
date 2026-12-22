@@ -3,7 +3,7 @@
 import { keyOf } from './data.js';
 const KEY = 'parchive', OLD = 'hwr_bookmarks', MAX_RECENT = 60;
 const blank = () => ({ v: 1, folders: [], saved: [], recent: [], kits: {}, sort: 'shelf', view: {} });
-const subs = new Set(); let state = read(), broken = false;
+const subs = new Set(); let broken = false, state = read();
 
 function read() {
   let s = blank();

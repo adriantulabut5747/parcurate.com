@@ -4,7 +4,7 @@
 @font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk-ext.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB}
 :root{
-  color-scheme:dark;
+  color-scheme:dark;scrollbar-color:#4f4238 #100d0b;
   --ground:#0c0a09;--stone:#161310;--stone-2:#1f1a16;--stone-3:#2a241f;--line:#2f2822;--edge:#4a3f36;
   --bone:#efe7d9;--dust:#b5a999;--ember:#ff6b3a;--red:#c23b3b;--wine:#611e1e;
   --title:"Grenze Gotisch",serif;--ease:cubic-bezier(.2,.8,.2,1);--r:4px;--pad:18px;--bar:64px;--dock:0px;
@@ -91,9 +91,9 @@ kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 
 /* ---------- a site ---------- */
 .fav{position:relative;flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:var(--r);background:linear-gradient(145deg,#2c251f,#15110e);box-shadow:inset 0 1px 0 #ffffff14,inset 0 -2px 4px #0009,0 0 0 1px #000}
 .fav::before{content:attr(data-l);font:700 24px/1 var(--title);color:#c9bba8;text-shadow:0 -1px 0 #000}
-.fav.has::before{content:none}.fav img{position:absolute;inset:0;margin:auto;width:24px;height:24px;object-fit:contain;border-radius:3px;transition:transform .3s var(--ease)}
+.fav.has::before{content:none}.fav img{position:absolute;inset:0;margin:auto;width:24px;height:24px;object-fit:contain;border-radius:3px;filter:drop-shadow(0 0 .8px #efe7d9b3);transition:transform .3s var(--ease)}
 .fav.big{width:68px;height:68px}.fav.big::before{font-size:40px}.fav.big img{width:38px;height:38px}
-.fav.rel{overflow:hidden;color:var(--dust)}.fav.rel::before{content:none}.fav.rel img{width:100%;height:100%;object-fit:cover}
+.fav.rel{overflow:hidden;color:var(--dust)}.fav.rel::before{content:none}.fav.rel img{width:100%;height:100%;object-fit:cover;filter:none}
 .tx{display:block;flex:1}.tx b{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.tx small{display:block;color:var(--dust);font-size:14px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));column-gap:34px}
 .site{position:relative;display:flex;align-items:center;border-bottom:1px solid #241e19;transition:background .2s}
