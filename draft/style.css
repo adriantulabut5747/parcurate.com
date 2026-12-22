@@ -157,8 +157,8 @@ main>.chips{margin-inline:0}
 .warn{margin:20px 0;padding-block:14px;background:var(--wine)}
 
 /* ---------- stash ---------- */
-.den{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(330px,82vw,460px);display:flex;align-items:flex-end;padding-bottom:22px;margin-bottom:20px}
-.den .scene{top:-7vw;width:176vw;left:calc(50vw - 176vw*.682)}.den .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 26%,rgba(12,10,9,.88) 58%,var(--ground) 72%)}
+.den{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(410px,122vw,620px);display:flex;align-items:flex-end;padding-bottom:22px;margin-bottom:14px}.den .acts{gap:10px}.den .acts .btn{padding-inline:14px}
+.den .scene{top:0;width:176vw;left:calc(50vw - 176vw*.682)}.den .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(12,10,9,.86) 78%,var(--ground) 96%)}
 .den h1{font-size:clamp(50px,9vw,92px);line-height:.92}.den p{margin:10px 0 18px;color:#d8cdbe;max-width:40ch}
 .kept .site small{white-space:normal}
 
