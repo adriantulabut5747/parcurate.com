@@ -1,0 +1,37 @@
+[
+ {
+  "name": "Brave",
+  "tag": "Browser",
+  "blurb": "Blocks ads and trackers by default. Free.",
+  "icon": "https://www.google.com/s2/favicons?domain=brave.com&sz=64",
+  "link": "https://brave.com/"
+ },
+ {
+  "name": "uBlock Origin",
+  "tag": "Ad blocker",
+  "blurb": "A free, open source extension. Works best in Firefox and Brave.",
+  "icon": "https://www.google.com/s2/favicons?domain=ublockorigin.com&sz=64",
+  "link": "https://ublockorigin.com/"
+ },
+ {
+  "name": "NordVPN",
+  "tag": "VPN",
+  "blurb": "Hides your address from the sites you visit. Paid.",
+  "icon": "https://www.google.com/s2/favicons?domain=nordvpn.com&sz=64",
+  "link": "https://nordvpn.com/"
+ },
+ {
+  "name": "Bitwarden",
+  "tag": "Password manager",
+  "blurb": "Open source, with a free plan that works on every device.",
+  "icon": "https://www.google.com/s2/favicons?domain=bitwarden.com&sz=64",
+  "link": "https://bitwarden.com/"
+ },
+ {
+  "name": "Malwarebytes",
+  "tag": "Malware scanner",
+  "blurb": "Checks files you have downloaded. The free version scans on demand.",
+  "icon": "https://www.google.com/s2/favicons?domain=malwarebytes.com&sz=64",
+  "link": "https://www.malwarebytes.com/"
+ }
+]
