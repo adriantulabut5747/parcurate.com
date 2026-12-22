@@ -83,6 +83,7 @@ export function stash(folder = null, order = 'mine', arrange = false) {
 }
 export function shared(p) {
   const list = p.keys.map(k => db.byKey.get(k)).filter(Boolean);
+  if (!list.length) return `<div class="title"><h1>${esc(p.name)}</h1><p>Someone shared this folder with you, but none of its sites are listed here any more.</p></div><div class="acts"><a class="btn hot" href="#all">Browse everything</a></div>`;
   return `<div class="title"><h1>${esc(p.name)}</h1><p>Someone shared this folder with you. ${list.length < p.keys.length ? `${plural(p.keys.length - list.length, 'site')} in it ${p.keys.length - list.length === 1 ? 'is' : 'are'} no longer listed here.` : ''}</p></div>
   <div class="tools"><button class="btn hot" type="button" data-act="keepshared">${icon('ribbon')}Save all ${list.length} to my stash</button></div><ul class="sites">${list.map(s => row(s, { where: true })).join('')}</ul>`;
 }

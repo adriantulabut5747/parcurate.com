@@ -23,7 +23,7 @@ addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { gate.loo
 
 /* ---------- pages ---------- */
 function where() {
-  const h = decodeURIComponent(location.hash.slice(1));
+  let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch { h = ''; }
   if (!h || h === 'home' || h === 'view') return { page: 'home', id: '' };
   if (catOf[h]) return { page: 'cat', id: h };
   if (h.startsWith('kit-')) return { page: 'kits', id: h.slice(4) };
