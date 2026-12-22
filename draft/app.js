@@ -145,6 +145,7 @@ const act = {
   bjson: () => saveFile('parchive-saved.json', store.backup(), 'application/json'), bhtml: () => saveFile('parchive-bookmarks.html', bookmarksHtml(), 'text/html'), blist: () => copy(shareText('Saved on Parchive', store.saved), 'List copied'),
   keys: () => ask({ title: 'Keyboard shortcuts', ok: '', body: `<dl class="keys">${[['/', 'Search'], ['R', 'Random site'], ['S', 'Saved'], ['G', 'Glossary'], ['H', 'Home'], ['?', 'Show this list'], ['Esc', 'Close a dialog']].map(([k, t]) => `<div><dt>${t}</dt><dd><kbd>${k}</kbd></dd></div>`).join('')}</dl><label class="tog"><input type="checkbox" data-act="onekey"${store.onekey ? ' checked' : ''}>Turn on single key shortcuts</label>` }),
 };
+$('.skip').onclick = e => { e.preventDefault(); view.focus(); view.scrollIntoView(); };  // its #view would read as a page address
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (b && b.tagName === 'BUTTON') { e.preventDefault(); act[b.dataset.act]?.(b); return; }
   const a = e.target.closest('a[target=_blank]'); if (a && !a.classList.contains('opt')) { const k = a.closest('[data-key]')?.dataset.key, s = k && find(k); if (s) setTimeout(() => store.visit(s), 60); return; }
